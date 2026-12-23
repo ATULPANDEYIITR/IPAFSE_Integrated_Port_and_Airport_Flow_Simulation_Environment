@@ -49,7 +49,7 @@ class CliTests(unittest.TestCase):
     def test_invalid_utf8_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bad-encoding.json"
-            path.write_bytes(b"\\xff\\xfe")
+            path.write_bytes(bytes((0xFF, 0xFE)))
             result = self.invoke("--scenario", path)
             self.assertEqual(result.returncode, 2)
             self.assertIn("valid UTF-8", result.stderr)
