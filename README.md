@@ -39,7 +39,7 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-Check the installed application version with `python main.py --version`.
+Check the installed application and report engine version with `python main.py --version`. Both use the package version reported by `src/ipafse/__init__.py`.
 
 ## Run a simulation
 

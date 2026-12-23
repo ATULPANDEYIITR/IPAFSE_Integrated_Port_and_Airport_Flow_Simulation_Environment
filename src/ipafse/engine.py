@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 import heapq
 from typing import Any
 
+from . import __version__
 from .models import FlowRequest, Scenario, TransferRoute
 
 
@@ -280,7 +281,7 @@ class SimulationEngine:
         return {
             "simulation": {"name": self.scenario.name, "horizon_minutes": horizon,
                            "events_processed": self.processed, "event_counts": self.event_counts,
-                           "engine_version": "1.1.0"},
+                           "engine_version": __version__},
             "summary": {
                 "total_flows": len(self.flows),
                 "arrived_flows": len(arrived),

@@ -51,4 +51,4 @@ jobs:
           docker run --rm ipafse:ci > report.json
           python3 -c "import json; r=json.load(open('report.json', encoding='utf-8')); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5"
       - name: Verify non-root runtime
-        run: docker run --rm --entrypoint id ipafse:ci | grep -q 'uid=10001(appuser)'
+        run: docker run --rm --entrypoint sh ipafse:ci -c 'id -u' | grep -qx '10001'

@@ -12,4 +12,5 @@
 - Add a version flag and a JSON Schema for editor-assisted scenario authoring.
 - Enforce a 64-level JSON nesting limit before parsing.
 - Verify the Docker image build, sample run and non-root user in CI.
+- Keep the simulation report engine version synchronized with the package version.
 - Add CLI, sample scenario, automated tests, multi-version CI and non-root Docker packaging.
