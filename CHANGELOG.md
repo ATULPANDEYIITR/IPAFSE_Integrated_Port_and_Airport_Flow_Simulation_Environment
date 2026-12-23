@@ -7,4 +7,5 @@
 - Add deterministic priority/FIFO queues and same-minute event batching.
 - Report flow lifecycle timestamps, queue wait, turnaround, throughput and resource utilization.
 - Add strict JSON parsing, duplicate-key rejection, input bounds and atomic report writes.
+- Add category/status/event breakdowns, turnaround percentiles, hourly throughput, active-work counts and bottleneck indicators.
 - Add CLI, sample scenario, automated tests, multi-version CI and non-root Docker packaging.

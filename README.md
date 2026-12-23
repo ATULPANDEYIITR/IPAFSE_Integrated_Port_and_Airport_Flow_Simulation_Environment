@@ -101,8 +101,12 @@ The JSON report contains:
 
 - `simulation`: scenario name, horizon, number of processed events and engine version.
 - `summary`: total, arrived, completed, incomplete and not-yet-arrived flows; completion rate; average completed turnaround; average queue wait; network utilization.
-- `hubs` and `routes`: capacity, service starts, queue depth at horizon, maximum queue depth, busy minutes, utilization and average wait for dispatched jobs.
+- `hubs` and `routes`: capacity, active jobs at the horizon, queue depth and high-water mark, busy minutes, utilization and average wait for dispatched jobs.
 - `flows`: category, route, priority, lifecycle timestamps, end status, accumulated wait and turnaround when complete.
+- `summary.flow_categories`: per-category totals, arrivals, completions, completion rates, average queue wait and completed turnaround.
+- `summary.flow_status_counts` and `simulation.event_counts`: counts by current flow state and event type.
+- `summary.completed_turnaround_percentiles_minutes`: linearly interpolated p50, p90 and p95 turnaround among completed flows.
+- `summary.throughput_flows_per_hour`, resource-minute totals and the most-utilized resource as a bottleneck indicator.
 
 Statuses are `not_arrived`, `waiting_origin`, `processing_origin`, `waiting_transfer`, `in_transit`, `waiting_destination`, `processing_destination` and `completed`.
 
