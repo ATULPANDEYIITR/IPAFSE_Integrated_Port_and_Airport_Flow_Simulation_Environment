@@ -19,45 +19,45 @@ IPAFSE is a deterministic, dependency-free Python simulator for passenger, cargo
 - No third-party Python packages.
 - Docker is optional.
 
-\`\`\`bash
+```bash
 git clone https://github.com/ATULPANDEYIITR/IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment.git
 cd IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment
 python -m compileall -q main.py src tests
-\`\`\`
+```
 
 On Windows PowerShell:
 
-\`\`\`powershell
+```powershell
 python -m venv .venv
-.venv\\Scripts\\Activate.ps1
-\`\`\`
+.venv\Scripts\Activate.ps1
+```
 
 On macOS or Linux:
 
-\`\`\`bash
+```bash
 python -m venv .venv
 source .venv/bin/activate
-\`\`\`
+```
 
 ## Run a simulation
 
-\`\`\`bash
+```bash
 python main.py --scenario data/sample_scenario.json
-\`\`\`
+```
 
 Write a JSON report to a file:
 
-\`\`\`bash
+```bash
 python main.py --scenario data/sample_scenario.json --output output/report.json
-\`\`\`
+```
 
-Omit \`--output\` or use \`--output -\` to write to standard output. Report files are written to a temporary file and atomically replaced. The CLI returns exit code \`0\` on success and \`2\` for invalid input or output errors.
+Omit `--output` or use `--output -` to write to standard output. Report files are written to a temporary file and atomically replaced. The CLI returns exit code `0` on success and `2` for invalid input or output errors.
 
 ## Scenario configuration
 
-A scenario is a UTF-8 JSON object with exactly five top-level fields: \`name\`, \`horizon_minutes\`, \`hubs\`, \`routes\` and \`flows\`.
+A scenario is a UTF-8 JSON object with exactly five top-level fields: `name`, `horizon_minutes`, `hubs`, `routes` and `flows`.
 
-\`\`\`json
+```json
 {
   "name": "Port to airport test",
   "horizon_minutes": 120,
@@ -81,17 +81,17 @@ A scenario is a UTF-8 JSON object with exactly five top-level fields: \`name\`, 
     }
   ]
 }
-\`\`\`
+```
 
 Rules:
 
-- Include at least one \`port\` hub and one \`airport\` hub. Hub IDs must be unique.
-- Hub and route \`capacity\` values are positive integers.
+- Include at least one `port` hub and one `airport` hub. Hub IDs are unique.
+- Hub and route `capacity` values are positive integers.
 - Routes are directed. Every flow needs a matching origin-to-destination route.
-- Flow \`category\` must be \`passenger\`, \`cargo\` or \`vehicle\`.
-- \`arrival_minute\` must be non-negative. Service and travel durations must be positive.
-- \`priority\` is an optional integer from -1,000,000 to 1,000,000; the default is 0.
-- Times are minutes from simulation start. Flows arriving after the horizon are \`not_arrived\`.
+- Flow `category` must be `passenger`, `cargo` or `vehicle`.
+- `arrival_minute` must be non-negative. Service and travel durations must be positive.
+- `priority` is an optional integer from -1,000,000 to 1,000,000; the default is 0.
+- Times are minutes from simulation start. Flows arriving after the horizon are `not_arrived`.
 - Unknown fields, duplicate IDs/routes/JSON keys, non-finite values and invalid references are rejected.
 - Input files are limited to 2 MiB. Model limits bound hub, route, flow and horizon sizes.
 
@@ -99,61 +99,61 @@ Rules:
 
 The JSON report contains:
 
-- \`simulation\`: scenario name, horizon, number of processed events and engine version.
-- \`summary\`: total, arrived, completed, incomplete and not-yet-arrived flows; completion rate; average completed turnaround; average queue wait; network utilization.
-- \`hubs\` and \`routes\`: capacity, service starts, queue depth at horizon, maximum queue depth, busy minutes, utilization and average wait for dispatched jobs.
-- \`flows\`: category, route, priority, lifecycle timestamps, end status, accumulated wait and turnaround when complete.
+- `simulation`: scenario name, horizon, number of processed events and engine version.
+- `summary`: total, arrived, completed, incomplete and not-yet-arrived flows; completion rate; average completed turnaround; average queue wait; network utilization.
+- `hubs` and `routes`: capacity, service starts, queue depth at horizon, maximum queue depth, busy minutes, utilization and average wait for dispatched jobs.
+- `flows`: category, route, priority, lifecycle timestamps, end status, accumulated wait and turnaround when complete.
 
-Statuses are \`not_arrived\`, \`waiting_origin\`, \`processing_origin\`, \`waiting_transfer\`, \`in_transit\`, \`waiting_destination\`, \`processing_destination\` and \`completed\`.
+Statuses are `not_arrived`, `waiting_origin`, `processing_origin`, `waiting_transfer`, `in_transit`, `waiting_destination`, `processing_destination` and `completed`.
 
 ## Architecture
 
-\`\`\`text
+```text
 main.py
   └── src/ipafse/cli.py       argument parsing, strict JSON input and safe output
       ├── models.py           immutable models and scenario validation
       └── engine.py           event heap, resource queues and metrics
 data/sample_scenario.json
 tests/
-\`\`\`
+```
 
 The engine schedules arrivals and processing completions in a min-heap. All events at the same simulation minute are applied before resource dispatch. Each hub and route owns its queue and capacity. Higher-priority jobs are selected first; equal priorities are FIFO. Processing is non-preemptive. The simulator stops at the configured horizon and reports active or queued work without marking it complete.
 
 ## Tests and CI
 
-\`\`\`bash
+```bash
 python -m compileall -q main.py src tests
 python -m unittest discover -s tests -v
 python main.py --scenario data/sample_scenario.json --output -
-\`\`\`
+```
 
 GitHub Actions runs compile checks, all tests and a CLI JSON smoke test on Python 3.11, 3.12 and 3.13.
 
 ## Docker
 
-\`\`\`bash
+```bash
 docker build -t ipafse:local .
 docker run --rm ipafse:local
-\`\`\`
+```
 
 Run a custom scenario:
 
-\`\`\`bash
+```bash
 docker run --rm -v "$PWD/scenario.json:/app/scenario.json:ro" ipafse:local --scenario /app/scenario.json
-\`\`\`
+```
 
 The image runs as a non-root user and exposes no network service.
 
 ## Configuration and security
 
-No environment variables, credentials, database, external API or network access are required. \`.env.example\` documents this configuration surface. Scenario input is parsed as JSON and validated before simulation. Duplicate object keys are rejected to avoid ambiguous interpretation. The application uses only the Python standard library.
+No environment variables, credentials, database, external API or network access are required. `.env.example` documents this configuration surface. Scenario input is parsed as JSON and validated before simulation. Duplicate object keys are rejected to avoid ambiguous interpretation. The application uses only the Python standard library.
 
 ## Troubleshooting
 
-- \`ipafse: error: ...\`: follow the reported field path and validation message.
-- \`not_arrived\`: the flow arrival time exceeds the scenario horizon.
-- A flow remains in a \`waiting_*\` or \`processing_*\` status: the time horizon ended before it completed. Increase the horizon or adjust capacity only when supported by the scenario assumptions.
-- \`in_transit\`: the transfer had not completed when the horizon ended.
+- `ipafse: error: ...`: follow the reported field path and validation message.
+- `not_arrived`: the flow arrival time exceeds the scenario horizon.
+- A flow remains in a `waiting_*` or `processing_*` status: the time horizon ended before it completed. Increase the horizon or adjust capacity only when supported by the scenario assumptions.
+- `in_transit`: the transfer had not completed when the horizon ended.
 - Output write failure: check the destination path and permissions. Parent directories are created automatically.
 - Test failure: run the compile command, then the full unittest command to locate the failing behavior.
 
