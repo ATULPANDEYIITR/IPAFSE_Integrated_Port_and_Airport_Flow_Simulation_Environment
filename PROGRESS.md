@@ -7,24 +7,43 @@
 - Added lifecycle reporting, category statistics, flow-state and event counts, turnaround percentiles, throughput, utilization and bottleneck indicators.
 - Added a CLI with version reporting, bounded UTF-8 JSON input, duplicate-key detection, atomic output and input-overwrite protection.
 - Added a string-aware pre-parse JSON nesting guard with a 64-container limit.
-- Added a JSON Schema, sample scenario, 43 automated test cases, Python 3.11/3.12/3.13 CI and non-root Docker packaging.
-- Added Docker CI to build the image, run the bundled workload and verify the container runs with UID 10001.
-- Kept the report engine version synchronized with the package version (1.2.0).
-- Preserved the initial repository state in the backup-before-agent branch.
+- Added a JSON Schema, sample scenario and 43 automated tests.
+- Added CI for Python 3.11, 3.12 and 3.13, plus Docker build/run and non-root verification.
+- Package version is 1.2.0. The report's engine version is tied to the package version.
+- Preserved the initial repository state in the `backup-before-agent` branch.
 
-## Current refinements
+## Recent refinements
 
-- CI run #14 exposed that the first deep-JSON fixture did not exceed parser depth. The CLI now checks nesting before JSON parsing and ignores brackets inside quoted strings.
-- Added exact boundary checks for 64 and 65 nested containers.
-- Corrected the Docker non-root test to replace both entry point and default command.
-- Updated the report engine version to derive from the package version instead of a hard-coded value.
+- Added operational breakdowns by category and flow status, event counts, turnaround p50/p90/p95, throughput per hour, total resource minutes and a bottleneck indicator.
+- Added a JSON Schema and CLI version flag.
+- Added a string-aware JSON nesting scanner that rejects input deeper than 64 container levels before calling the JSON parser.
+- Added exact nesting-boundary tests and a bracket-in-string regression test.
+- Added a Docker CI job that builds the image, runs the five-flow sample and checks the container process uses UID 10001.
+
+## Recent commits
+
+- c71941d: test: keep bracket fixture within scenario name limit
+- 733661c: fix(release): align engine version and validate Docker runtime
+- 04bb493: feat(ci): verify Docker runtime and bound scenario nesting
+- e2fab25: fix(cli): correct nesting guard declaration and regression fixture
+- 429661a: fix(cli): enforce JSON nesting limit before parsing
+- 899ce74: docs: record latest verification state
+- a502512: docs: refresh implementation and test progress
+- 2decb33: test: correct scenario schema assertions
+- b49c865: feat(cli): add version command and scenario schema
+- 83f12a6: docs: record operational metrics and JSON hardening
+- 5f369d5: fix(cli): handle excessively nested scenario JSON
+- c67c2ab: feat(metrics): add operational breakdowns and bottleneck indicators
+- f9d54a4: feat: implement integrated port and airport flow simulator
 
 ## Verification
 
-- CI run #6 passed on Python 3.11, 3.12 and 3.13 for the prior core baseline.
-- The expanded 43-test suite, JSON nesting guard, version synchronization and Docker CI job are committed. CI run #18 exposed that the bracket-in-string fixture exceeded the scenario name length limit; the fixture is corrected to exactly 120 characters and still contains 116 bracket characters.
-- Docker build and sample-container execution are now automated in CI.
-- Remote repository tree and source blobs have been read back and checked. A native assistant-side clean clone is still unavailable.
+- CI run #19 passed on commit `c71941d7ca84c0d16f4f50705b9626b6d12e01ca`.
+- Python 3.11: compilation, all 43 tests and CLI JSON smoke test passed.
+- Python 3.12: compilation, all 43 tests and CLI JSON smoke test passed.
+- Python 3.13: compilation, all 43 tests and CLI JSON smoke test passed.
+- Docker: image build passed; bundled scenario completed successfully with five flows; non-root runtime UID check passed with UID 10001.
+- GitHub Actions checked out the commit into clean hosted runners before running all tests. A native interactive clone inside the assistant environment remained unavailable, so this runner checkout is the clean-checkout verification evidence.
 - The GitHub connector does not expose tag creation. The backup branch exists; the requested backup tag and a release tag remain pending.
 - IPAFSE is a CLI simulator with no hosted web endpoint or live operational integration.
 
@@ -32,12 +51,11 @@
 
 - Keep the project focused on port and airport flow simulation.
 - Use deterministic fixed durations and non-preemptive priority/FIFO scheduling.
-- Treat outputs as simulation, not calibrated forecasting.
+- Treat outputs as simulation results, not calibrated forecasts.
 - No secrets, paid services, visibility changes or license changes were introduced.
 
 ## Next steps
 
-- Confirm all Python and Docker CI jobs pass on the current commit.
-- Review the resulting workflow logs and address any genuine failures.
-- Complete clean-checkout verification through CI artifacts or another available environment.
+- Re-run CI after any future code change.
 - Create backup and release tags only if a supported GitHub tag operation becomes available.
+- Add stochastic durations, external schedules or operational integrations only with requirements and calibrated data; they are not currently part of the implementation.
