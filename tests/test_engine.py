@@ -56,7 +56,8 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(second["origin_started_at"], 10)
         self.assertEqual(second["queue_wait_minutes"], 10)
         hubs = {row["id"]: row for row in report["hubs"]}
-        self.assertEqual(hubs["port"]["max_queue_depth"], 1)
+        # Both same-minute arrivals enter the queue before capacity dispatch begins.
+        self.assertEqual(hubs["port"]["max_queue_depth"], 2)
 
     def test_high_priority_dispatches_first(self):
         report = run([flow("low", priority=1), flow("high", priority=9)])
