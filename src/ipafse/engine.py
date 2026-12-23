@@ -49,6 +49,12 @@ class SimulationEngine:
         self.event_seq = 0
         self.queue_seq = 0
         self.processed = 0
+        self.event_counts = {
+            "arrival": 0,
+            "origin_finished": 0,
+            "route_finished": 0,
+            "destination_finished": 0,
+        }
         for hub in scenario.hubs:
             self.resources[("hub", hub.id)] = _Resource(hub.id, "hub", hub.capacity)
         for route in scenario.routes:
@@ -145,6 +151,7 @@ class SimulationEngine:
             touched: set[tuple[str, str]] = set()
             for _, _, event, flow_id, resource_id in batch:
                 self._event(event, flow_id, resource_id, now, touched)
+                self.event_counts[event] += 1
                 self.processed += 1
             # Apply all same-minute arrivals and completions before choosing who starts next.
             for key in sorted(touched):
@@ -166,6 +173,18 @@ class SimulationEngine:
     def _utilization(resource: _Resource, horizon: float) -> float:
         return round(100 * resource.busy_minutes / (resource.capacity * horizon), 4)
 
+    @staticmethod
+    def _percentile(values: list[float], quantile: float) -> float:
+        """Return a linearly interpolated percentile for a non-empty sample."""
+        ordered = sorted(values)
+        if not ordered:
+            return 0.0
+        position = (len(ordered) - 1) * quantile
+        lower = int(position)
+        upper = min(lower + 1, len(ordered) - 1)
+        fraction = position - lower
+        return round(ordered[lower] + (ordered[upper] - ordered[lower]) * fraction, 4)
+
     def _report(self) -> dict[str, Any]:
         horizon = self.scenario.horizon_minutes
         arrived = [f for f in self.flows.values() if f.request.arrival_minute <= horizon]
@@ -177,7 +196,9 @@ class SimulationEngine:
             capacity_total += resource.capacity * horizon
             buckets["hubs" if kind == "hub" else "routes"].append({
                 "id": resource.id,
+                "kind": resource.kind,
                 "capacity": resource.capacity,
+                "active_at_horizon": resource.active,
                 "service_starts": resource.starts,
                 "queue_depth_at_horizon": len(resource.queue),
                 "max_queue_depth": resource.max_queue,
@@ -208,9 +229,58 @@ class SimulationEngine:
                 "turnaround_minutes": round(flow.completed_at - request.arrival_minute, 4)
                     if flow.completed_at is not None else None,
             })
+        statuses = (
+            "not_arrived", "waiting_origin", "processing_origin", "waiting_transfer",
+            "in_transit", "waiting_destination", "processing_destination", "completed",
+        )
+        status_counts = {status: 0 for status in statuses}
+        for flow in self.flows.values():
+            status = flow.status if flow.request.arrival_minute <= horizon else "not_arrived"
+            status_counts[status] += 1
+
+        category_reports: dict[str, dict[str, Any]] = {}
+        for category in sorted({flow.request.category for flow in self.flows.values()}):
+            group = [flow for flow in self.flows.values() if flow.request.category == category]
+            group_arrived = [flow for flow in group if flow.request.arrival_minute <= horizon]
+            group_completed = [flow for flow in group_arrived if flow.status == "completed"]
+            category_reports[category] = {
+                "total_flows": len(group),
+                "arrived_flows": len(group_arrived),
+                "completed_flows": len(group_completed),
+                "not_arrived_flows": len(group) - len(group_arrived),
+                "completion_rate_percent": round(
+                    100 * len(group_completed) / len(group_arrived), 4
+                ) if group_arrived else 0.0,
+                "average_queue_wait_minutes": round(
+                    sum(self._wait_at_horizon(flow) for flow in group_arrived) / len(group_arrived), 4
+                ) if group_arrived else 0.0,
+                "average_completed_turnaround_minutes": round(
+                    sum(flow.completed_at - flow.request.arrival_minute for flow in group_completed)
+                    / len(group_completed), 4
+                ) if group_completed else 0.0,
+            }
+
+        turnaround_values = [
+            flow.completed_at - flow.request.arrival_minute for flow in completed
+        ]
+        resource_rows = buckets["hubs"] + buckets["routes"]
+        bottleneck = None
+        if resource_rows:
+            most_used = max(
+                resource_rows,
+                key=lambda row: (row["utilization_percent"], row["kind"], row["id"]),
+            )
+            if most_used["utilization_percent"] > 0:
+                bottleneck = {
+                    "kind": most_used["kind"],
+                    "id": most_used["id"],
+                    "utilization_percent": most_used["utilization_percent"],
+                }
+
         return {
             "simulation": {"name": self.scenario.name, "horizon_minutes": horizon,
-                           "events_processed": self.processed, "engine_version": "1.0.0"},
+                           "events_processed": self.processed, "event_counts": self.event_counts,
+                           "engine_version": "1.1.0"},
             "summary": {
                 "total_flows": len(self.flows),
                 "arrived_flows": len(arrived),
@@ -226,6 +296,17 @@ class SimulationEngine:
                 ) if arrived else 0.0,
                 "network_utilization_percent": round(100 * busy_total / capacity_total, 4)
                     if capacity_total else 0.0,
+                "total_busy_resource_minutes": round(busy_total, 4),
+                "total_resource_capacity_minutes": round(capacity_total, 4),
+                "throughput_flows_per_hour": round(len(completed) * 60 / horizon, 4),
+                "completed_turnaround_percentiles_minutes": {
+                    "p50": self._percentile(turnaround_values, 0.50),
+                    "p90": self._percentile(turnaround_values, 0.90),
+                    "p95": self._percentile(turnaround_values, 0.95),
+                },
+                "flow_status_counts": status_counts,
+                "flow_categories": category_reports,
+                "bottleneck_resource": bottleneck,
             },
             **buckets,
             "flows": flow_rows,

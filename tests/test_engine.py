@@ -120,6 +120,33 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(report["summary"]["average_queue_wait_minutes"], 0)
         self.assertEqual(report["summary"]["completion_rate_percent"], 0)
 
+    def test_report_includes_event_and_status_breakdowns(self):
+        report = run([flow("cargo"), {**flow("future", arrival=101), "category": "passenger"}])
+        self.assertEqual(report["simulation"]["event_counts"]["arrival"], 1)
+        self.assertEqual(report["summary"]["flow_status_counts"]["completed"], 1)
+        self.assertEqual(report["summary"]["flow_status_counts"]["not_arrived"], 1)
+        self.assertEqual(report["summary"]["flow_categories"]["cargo"]["completed_flows"], 1)
+        self.assertEqual(report["summary"]["flow_categories"]["passenger"]["not_arrived_flows"], 1)
+
+    def test_turnaround_percentiles_and_hourly_throughput(self):
+        report = run([
+            flow("a", origin=1, destination=1),
+            flow("b", origin=2, destination=1),
+            flow("c", origin=3, destination=1),
+        ], horizon=60, origin_capacity=3, route_capacity=3, destination_capacity=3)
+        summary = report["summary"]
+        self.assertEqual(summary["completed_turnaround_percentiles_minutes"]["p50"], 8)
+        self.assertEqual(summary["completed_turnaround_percentiles_minutes"]["p95"], 8.9)
+        self.assertEqual(summary["throughput_flows_per_hour"], 3)
+        self.assertGreater(summary["total_resource_capacity_minutes"], 0)
+
+    def test_resource_report_exposes_active_work_at_horizon(self):
+        report = run([flow("active", origin=30)], horizon=10)
+        port = {row["id"]: row for row in report["hubs"]}["port"]
+        self.assertEqual(port["active_at_horizon"], 1)
+        self.assertEqual(port["busy_minutes"], 10)
+        self.assertEqual(report["summary"]["bottleneck_resource"]["id"], "port")
+
     def test_report_is_deterministic(self):
         items = [flow("a"), flow("b", arrival=2, priority=5)]
         self.assertEqual(run(items), run(items))
