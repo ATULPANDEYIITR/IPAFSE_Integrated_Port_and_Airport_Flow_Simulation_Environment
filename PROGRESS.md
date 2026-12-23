@@ -31,8 +31,8 @@
 ## Verification
 
 - The earlier core implementation passed CI on Python 3.11, 3.12 and 3.13.
-- The expanded suite now contains 40 tests across engine behavior, scenario validation, CLI safety, package entry point and schema/documentation.
-- The analytics, nested-JSON handling, version flag and schema tests are committed. Their latest remote CI result is still pending.
+- The expanded suite contains 40 tests across engine behavior, scenario validation, CLI safety, package entry point and schema/documentation.
+- The analytics, nested-JSON handling, version flag and schema tests are committed. The previous CI run for the then-current main head was cancelled when an older push event arrived later; a fresh run is needed against the latest branch state.
 - The normal Git clone path was unavailable in the assistant environment; commits were applied through GitHub Git-object operations and verified by remote branch/tree reads.
 - Docker configuration is committed, but an actual image build has not yet been verified.
 - The connected GitHub operations do not expose tag creation. The backup branch exists; the backup tag and release tag remain pending.
