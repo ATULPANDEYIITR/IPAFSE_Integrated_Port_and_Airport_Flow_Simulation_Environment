@@ -1,0 +1,18 @@
+{
+  "name": "Integrated port and airport flow demonstration",
+  "horizon_minutes": 240,
+  "hubs": [
+    {"id": "seaport", "kind": "port", "capacity": 2},
+    {"id": "airport", "kind": "airport", "capacity": 2}
+  ],
+  "routes": [
+    {"origin": "seaport", "destination": "airport", "capacity": 2, "travel_minutes": 25}
+  ],
+  "flows": [
+    {"id": "cargo-001", "category": "cargo", "origin": "seaport", "destination": "airport", "arrival_minute": 0, "origin_service_minutes": 35, "destination_service_minutes": 20, "priority": 3},
+    {"id": "passenger-001", "category": "passenger", "origin": "seaport", "destination": "airport", "arrival_minute": 5, "origin_service_minutes": 15, "destination_service_minutes": 10, "priority": 8},
+    {"id": "vehicle-001", "category": "vehicle", "origin": "seaport", "destination": "airport", "arrival_minute": 10, "origin_service_minutes": 25, "destination_service_minutes": 15, "priority": 1},
+    {"id": "cargo-002", "category": "cargo", "origin": "seaport", "destination": "airport", "arrival_minute": 12, "origin_service_minutes": 30, "destination_service_minutes": 25, "priority": 5},
+    {"id": "passenger-002", "category": "passenger", "origin": "seaport", "destination": "airport", "arrival_minute": 20, "origin_service_minutes": 12, "destination_service_minutes": 8, "priority": 10}
+  ]
+}

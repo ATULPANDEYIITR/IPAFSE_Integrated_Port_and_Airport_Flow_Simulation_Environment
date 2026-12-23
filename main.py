@@ -1,10 +1,5 @@
-"""
-IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment
-"""
-
-def main():
-    print("Project initialized successfully.")
-
+"""IPAFSE command-line entry point."""
+from src.ipafse.cli import main
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

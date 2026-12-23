@@ -1,0 +1,34 @@
+# IPAFSE implementation plan
+
+## Purpose
+
+Build a deterministic, dependency-free simulator for passenger, cargo and vehicle flows moving between port and airport hubs.
+
+## Definition of done
+
+- [x] Validate scenario input and reject malformed, ambiguous, excessive or inconsistent data.
+- [x] Simulate hub handling, transfer capacity, destination handling, priority queues and finite horizons.
+- [x] Produce deterministic flow, hub, route and network metrics.
+- [x] Provide a CLI, sample scenario and safe JSON report writes.
+- [x] Cover validation, capacity, priorities, simultaneous events, horizon boundaries, deterministic behavior and CLI errors.
+- [x] Add multi-version Python CI and a container entry point.
+- [x] Document architecture, assumptions, limits, configuration and troubleshooting.
+- [ ] Verify the published commit with a remote Actions run and clean clone.
+- [ ] Create the backup and release tags if the available GitHub operations support tag creation.
+
+## Milestones
+
+1. Preserve baseline and inspect the initial scaffold.
+2. Implement validated models and the event-driven engine.
+3. Add CLI, sample scenario, reporting, tests and quality automation.
+4. Review edge cases and security boundaries.
+5. Publish, verify CI and report delivery limits.
+
+## Decisions
+
+- Use the Python standard library to minimize setup and supply-chain risk.
+- Each flow comprises origin processing, one directed transfer leg and destination processing.
+- Higher integer priority wins among waiting jobs; service is non-preemptive and ties are FIFO.
+- Batch events at the same minute before dispatch so arrivals and newly freed capacity participate in one queue decision.
+- Utilization is busy resource-minutes divided by configured capacity multiplied by the full horizon.
+- Keep the project as a CLI simulation tool; dashboards and live operational integrations are outside the original scope.

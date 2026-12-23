@@ -1,0 +1,1 @@
+"""IPAFSE automated test suite."""

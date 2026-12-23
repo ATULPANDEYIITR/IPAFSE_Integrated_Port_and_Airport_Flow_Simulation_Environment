@@ -1,1 +1,1 @@
-# Project dependencies
+# No third-party dependencies. IPAFSE uses the Python standard library only.
