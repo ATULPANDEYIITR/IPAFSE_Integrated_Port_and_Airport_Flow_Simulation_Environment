@@ -6,15 +6,18 @@
 - Preserved the original baseline in the backup-before-agent branch.
 - Replaced the initial print-only scaffold with an event-driven, standard-library simulation package.
 - Added validated immutable models, directed transfer routes, capacity-limited hub and route queues, priority/FIFO dispatch and deterministic event batching.
-- Added bounded UTF-8 JSON input, duplicate-key rejection, atomic report output and protection against overwriting the input scenario.
-- Added a five-flow sample scenario, automated tests, Python 3.11/3.12/3.13 CI, Docker packaging and project documentation.
-- Published all changes to the default branch, main.
-- Confirmed CI run #6 passed on Python 3.11, 3.12 and 3.13.
-- Added category and status summaries, event counts, turnaround p50/p90/p95, hourly throughput, total resource minutes, active jobs at the horizon and bottleneck indicators.
-- Added an actionable error for excessively nested JSON, with a dedicated regression test.
+- Added bounded UTF-8 JSON input, duplicate-key rejection, excessive-nesting protection, atomic report output and input-overwrite protection.
+- Added a five-flow sample scenario, automated test suite, Python 3.11/3.12/3.13 CI and non-root Docker packaging.
+- Added per-category completion and wait measures, status/event counts, turnaround percentiles, hourly throughput, total resource minutes, active jobs at the horizon and bottleneck reporting.
+- Added JSON Schema documentation for scenario authoring and a CLI version command.
+- Confirmed CI run #6 passed all three supported Python versions on the earlier core baseline.
+- Published the implementation and refinements to the default branch, main.
 
 ## Recent commits
 
+- 2decb33: test: correct scenario schema assertions
+- b49c865: feat(cli): add version command and scenario schema
+- 83f12a6: docs: record operational metrics and JSON hardening
 - 9730c71: docs: describe analytics and robust JSON limits
 - 5f369d5: fix(cli): handle excessively nested scenario JSON
 - b4a3c3e: docs: document operational simulation analytics
@@ -27,13 +30,13 @@
 
 ## Verification
 
-- CI run #6 passed across Python 3.11, 3.12 and 3.13 for the previously verified baseline.
-- The metrics and deep-JSON changes are committed; a CI run for the latest commit is pending confirmation.
-- The latest test suite has 38 test cases.
-- The normal Git clone path was unavailable in the assistant environment; commits were applied using GitHub Git-object operations.
-- Docker packaging is committed, but an actual image build has not yet been verified.
+- The earlier core implementation passed CI on Python 3.11, 3.12 and 3.13.
+- The expanded suite now contains 40 tests across engine behavior, scenario validation, CLI safety, package entry point and schema/documentation.
+- The analytics, nested-JSON handling, version flag and schema tests are committed. Their latest remote CI result is still pending.
+- The normal Git clone path was unavailable in the assistant environment; commits were applied through GitHub Git-object operations and verified by remote branch/tree reads.
+- Docker configuration is committed, but an actual image build has not yet been verified.
 - The connected GitHub operations do not expose tag creation. The backup branch exists; the backup tag and release tag remain pending.
-- This CLI simulator has no production web endpoint, paid hosting requirement or live service integration.
+- This CLI simulator has no production web endpoint or live service integration.
 
 ## Decisions and limits
 
@@ -44,7 +47,6 @@
 
 ## Next steps
 
-- Confirm CI for the latest commit and correct any genuine failures without weakening tests.
-- Continue edge-case and metric correctness coverage where useful.
+- Confirm CI for the current main commit and correct any genuine failures without weakening tests.
 - Verify Docker build and container smoke test in a suitable environment.
 - Create backup and release tags only if a supported GitHub tag operation becomes available.
