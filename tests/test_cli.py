@@ -54,6 +54,14 @@ class CliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("valid UTF-8", result.stderr)
 
+    def test_excessively_nested_json_returns_actionable_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "deep.json"
+            path.write_text("[" * 2000 + "0" + "]" * 2000, encoding="utf-8")
+            result = self.invoke("--scenario", path)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("nesting exceeds", result.stderr)
+
     def test_report_cannot_overwrite_input(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "scenario.json"

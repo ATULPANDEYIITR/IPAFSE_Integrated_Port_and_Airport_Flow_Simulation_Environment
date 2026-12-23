@@ -39,6 +39,8 @@ def read_scenario(path: Path) -> Scenario:
         raise ValueError(f"scenario file is not valid UTF-8: {exc}") from exc
     try:
         data = json.loads(text, object_pairs_hook=_unique_object)
+    except RecursionError as exc:
+        raise ValueError("scenario JSON nesting exceeds the supported parser depth") from exc
     except (json.JSONDecodeError, ValueError) as exc:
         raise ValueError(f"invalid scenario JSON: {exc}") from exc
     return Scenario.from_dict(data)
