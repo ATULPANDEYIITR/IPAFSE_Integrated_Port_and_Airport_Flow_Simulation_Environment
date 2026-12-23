@@ -55,7 +55,8 @@ class EngineTests(unittest.TestCase):
         second = report["flows"][1]
         self.assertEqual(second["origin_started_at"], 10)
         self.assertEqual(second["queue_wait_minutes"], 10)
-        self.assertEqual(report["hubs"][0]["max_queue_depth"], 1)
+        hubs = {row["id"]: row for row in report["hubs"]}
+        self.assertEqual(hubs["port"]["max_queue_depth"], 1)
 
     def test_high_priority_dispatches_first(self):
         report = run([flow("low", priority=1), flow("high", priority=9)])
@@ -85,7 +86,6 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(by_id["b"]["transfer_started_at"], 6)
 
     def test_destination_capacity_is_independent(self):
-        # The airport has one server; the second flow waits after its transfer arrives.
         report = run([flow("a", origin=1, destination=10), flow("b", origin=1, destination=10)],
                      origin_capacity=2, route_capacity=2, destination_capacity=1)
         by_id = {row["id"]: row for row in report["flows"]}
@@ -100,7 +100,8 @@ class EngineTests(unittest.TestCase):
     def test_in_progress_service_counts_only_horizon_busy_time(self):
         report = run([flow("slow", origin=50)], horizon=20)
         self.assertEqual(report["flows"][0]["status"], "processing_origin")
-        self.assertEqual(report["hubs"][0]["busy_minutes"], 20)
+        hubs = {row["id"]: row for row in report["hubs"]}
+        self.assertEqual(hubs["port"]["busy_minutes"], 20)
 
     def test_pending_queue_time_counts_until_horizon(self):
         report = run([flow("active", origin=50), flow("queued")], horizon=20)
