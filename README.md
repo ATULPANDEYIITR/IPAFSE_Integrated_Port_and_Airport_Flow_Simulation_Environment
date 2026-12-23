@@ -95,7 +95,7 @@ Rules:
 - `priority` is an optional integer from -1,000,000 to 1,000,000; the default is 0.
 - Times are minutes from simulation start. Flows arriving after the horizon are `not_arrived`.
 - Unknown fields, duplicate IDs/routes/JSON keys, non-finite values and invalid references are rejected.
-- Input files are limited to 2 MiB. Model limits bound hub, route, flow and horizon sizes.
+- Input files are limited to 2 MiB and JSON nesting is limited to 64 container levels. Model limits also bound hub, route, flow and horizon sizes.
 
 ## Report structure
 

@@ -14,9 +14,37 @@ from .engine import simulate
 from .models import Scenario, ScenarioValidationError
 
 MAX_INPUT_BYTES = 2 * 1024 * 1024
+MAX_JSON_DEPTH = 64
+
+
+def _check_json_depth(text: str) -> None:
+    """Reject deeply nested JSON before the standard parser allocates containers."""
+    depth = 0
+    in_string = False
+    escaped = False
+    for char in text:
+        if in_string:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == '"':
+                in_string = False
+            continue
+        if char == '"':
+            in_string = True
+        elif char in "[{":
+            depth += 1
+            if depth > MAX_JSON_DEPTH:
+                raise ValueError(
+                    f"scenario JSON nesting exceeds the supported depth of {MAX_JSON_DEPTH}"
+                )
+        elif char in "]}" and depth:
+            depth -= 1
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
         if key in result:
@@ -38,6 +66,7 @@ def read_scenario(path: Path) -> Scenario:
         text = raw.decode("utf-8")
     except UnicodeDecodeError as exc:
         raise ValueError(f"scenario file is not valid UTF-8: {exc}") from exc
+    _check_json_depth(text)
     try:
         data = json.loads(text, object_pairs_hook=_unique_object)
     except RecursionError as exc:

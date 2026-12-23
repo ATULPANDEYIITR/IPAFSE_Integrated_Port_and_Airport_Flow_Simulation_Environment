@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/ATULPANDEYIITR/IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment/blob/main/docs/scenario.schema.json",
   "title": "IPAFSE simulation scenario",
-  "description": "Static structure for a port and airport flow simulation. The CLI also validates cross-references and uniqueness.",
+  "description": "Static structure for a port and airport flow simulation. The CLI also validates cross-references and uniqueness. Runtime input is limited to 2 MiB and 64 levels of JSON nesting.",
   "type": "object",
   "additionalProperties": false,
   "required": [

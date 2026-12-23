@@ -67,6 +67,15 @@ class CliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertIn("nesting exceeds", result.stderr)
 
+    def test_brackets_inside_json_strings_do_not_count_as_nesting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "brackets-in-string.json"
+            scenario = json.loads(SAMPLE.read_text(encoding="utf-8"))
+            scenario["name"] = "[" * 100 + "]" * 100 + "\\"quoted\\\""
+            path.write_text(json.dumps(scenario), encoding="utf-8")
+            result = self.invoke("--scenario", path)
+            self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_report_cannot_overwrite_input(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "scenario.json"
