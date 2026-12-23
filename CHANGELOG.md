@@ -9,4 +9,5 @@
 - Add strict JSON parsing, duplicate-key rejection, input bounds and atomic report writes.
 - Add category/status/event breakdowns, turnaround percentiles, hourly throughput, active-work counts and bottleneck indicators.
 - Convert excessive JSON nesting into an actionable CLI validation error instead of an uncaught traceback.
+- Add a version flag and a JSON Schema for editor-assisted scenario authoring.
 - Add CLI, sample scenario, automated tests, multi-version CI and non-root Docker packaging.

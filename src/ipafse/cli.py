@@ -9,6 +9,7 @@ import sys
 import tempfile
 from typing import Any
 
+from . import __version__
 from .engine import simulate
 from .models import Scenario, ScenarioValidationError
 
@@ -80,6 +81,7 @@ def parser() -> argparse.ArgumentParser:
     )
     result.add_argument("--scenario", required=True, help="path to a UTF-8 JSON scenario")
     result.add_argument("--output", default="-", help="report path, or '-' for standard output")
+    result.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return result
 
 

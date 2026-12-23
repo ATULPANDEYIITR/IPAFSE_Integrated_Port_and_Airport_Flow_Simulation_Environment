@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ATULPANDEYIITR/IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment/blob/main/docs/scenario.schema.json",
+  "title": "IPAFSE simulation scenario",
+  "description": "Static structure for a port and airport flow simulation. The CLI also validates cross-references and uniqueness.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "name",
+    "horizon_minutes",
+    "hubs",
+    "routes",
+    "flows"
+  ],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
+    "horizon_minutes": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 525600
+    },
+    "hubs": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 100,
+      "items": {
+        "$ref": "#/$defs/hub"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "port"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "const": "airport"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      ]
+    },
+    "routes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2000,
+      "items": {
+        "$ref": "#/$defs/route"
+      }
+    },
+    "flows": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "$ref": "#/$defs/flow"
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+    },
+    "capacity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "hub": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "capacity"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "port",
+            "airport"
+          ]
+        },
+        "capacity": {
+          "$ref": "#/$defs/capacity"
+        }
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "origin",
+        "destination",
+        "capacity",
+        "travel_minutes"
+      ],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/identifier"
+        },
+        "destination": {
+          "$ref": "#/$defs/identifier"
+        },
+        "capacity": {
+          "$ref": "#/$defs/capacity"
+        },
+        "travel_minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 525600
+        }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "category",
+        "origin",
+        "destination",
+        "arrival_minute",
+        "origin_service_minutes",
+        "destination_service_minutes"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "passenger",
+            "cargo",
+            "vehicle"
+          ]
+        },
+        "origin": {
+          "$ref": "#/$defs/identifier"
+        },
+        "destination": {
+          "$ref": "#/$defs/identifier"
+        },
+        "arrival_minute": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 525600
+        },
+        "origin_service_minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 525600
+        },
+        "destination_service_minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 525600
+        },
+        "priority": {
+          "type": "integer",
+          "minimum": -1000000,
+          "maximum": 1000000,
+          "default": 0
+        }
+      }
+    }
+  }
+}

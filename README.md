@@ -39,6 +39,8 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
+Check the installed application version with `python main.py --version`.
+
 ## Run a simulation
 
 ```bash
@@ -55,7 +57,7 @@ Omit `--output` or use `--output -` to write to standard output. Report files ar
 
 ## Scenario configuration
 
-A scenario is a UTF-8 JSON object with exactly five top-level fields: `name`, `horizon_minutes`, `hubs`, `routes` and `flows`.
+An editor-friendly JSON Schema is provided at docs/scenario.schema.json. Runtime validation additionally checks references between hubs, routes and flows. A scenario is a UTF-8 JSON object with exactly five top-level fields: `name`, `horizon_minutes`, `hubs`, `routes` and `flows`.
 
 ```json
 {
@@ -128,6 +130,7 @@ The engine schedules arrivals and processing completions in a min-heap. All even
 ```bash
 python -m compileall -q main.py src tests
 python -m unittest discover -s tests -v
+python main.py --version
 python main.py --scenario data/sample_scenario.json --output -
 ```
 

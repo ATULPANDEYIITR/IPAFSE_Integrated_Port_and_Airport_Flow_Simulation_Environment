@@ -1,0 +1,37 @@
+"""Documentation and sample scenario consistency tests."""
+import json
+from pathlib import Path
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class DocumentationTests(unittest.TestCase):
+    def test_scenario_json_schema_is_valid_json_and_strict(self):
+        schema = json.loads((ROOT / "docs" / "scenario.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(schema["$schema"], "https://json-schema.org/draft/2020-12/schema")
+        self.assertEqual(
+            set(schema["required"]),
+            {"name", "horizon_minutes", "hubs", "routes", "flows"},
+        )
+        self.assertFalse(schema["additionalProperties"])
+        self.assertIn("port", [
+            item["properties"]["kind"]["const"]
+            for item in schema["properties"]["hubs"]["allOf"]
+        ])
+        self.assertIn("airport", [
+            item["properties"]["kind"]["const"]
+            for item in schema["properties"]["hubs"]["allOf"]
+        ])
+
+    def test_sample_scenario_matches_schema_top_level_shape(self):
+        schema = json.loads((ROOT / "docs" / "scenario.schema.json").read_text(encoding="utf-8"))
+        sample = json.loads((ROOT / "data" / "sample_scenario.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(sample), set(schema["required"]))
+        self.assertTrue(all(isinstance(hub, dict) for hub in sample["hubs"]))
+        self.assertTrue(all(isinstance(route, dict) for route in sample["routes"]))
+        self.assertTrue(all(isinstance(flow, dict) for flow in sample["flows"]))
+
+
+if __name__ == "__main__":
+    unittest.main()
