@@ -22,7 +22,7 @@
 ## Verification
 
 - CI run #6 passed on Python 3.11, 3.12 and 3.13 for the prior core baseline.
-- The expanded 43-test suite, JSON nesting guard, version synchronization and Docker CI job are committed; current CI result is pending.
+- The expanded 43-test suite, JSON nesting guard, version synchronization and Docker CI job are committed. CI run #18 exposed that the bracket-in-string fixture exceeded the scenario name length limit; the fixture is corrected to exactly 120 characters and still contains 116 bracket characters.
 - Docker build and sample-container execution are now automated in CI.
 - Remote repository tree and source blobs have been read back and checked. A native assistant-side clean clone is still unavailable.
 - The GitHub connector does not expose tag creation. The backup branch exists; the requested backup tag and a release tag remain pending.

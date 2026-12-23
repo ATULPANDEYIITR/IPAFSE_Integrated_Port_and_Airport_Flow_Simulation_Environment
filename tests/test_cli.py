@@ -80,7 +80,7 @@ class CliTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "brackets-in-string.json"
             scenario = json.loads(SAMPLE.read_text(encoding="utf-8"))
-            scenario["name"] = "[" * 100 + "]" * 100 + "plain"
+            scenario["name"] = "[" * 58 + "]" * 58 + "test"
             path.write_text(json.dumps(scenario), encoding="utf-8")
             result = self.invoke("--scenario", path)
             self.assertEqual(result.returncode, 0, result.stderr)
