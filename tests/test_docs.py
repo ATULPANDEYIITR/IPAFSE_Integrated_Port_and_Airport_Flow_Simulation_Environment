@@ -16,11 +16,11 @@ class DocumentationTests(unittest.TestCase):
         )
         self.assertFalse(schema["additionalProperties"])
         self.assertIn("port", [
-            item["properties"]["kind"]["const"]
+            item["contains"]["properties"]["kind"]["const"]
             for item in schema["properties"]["hubs"]["allOf"]
         ])
         self.assertIn("airport", [
-            item["properties"]["kind"]["const"]
+            item["contains"]["properties"]["kind"]["const"]
             for item in schema["properties"]["hubs"]["allOf"]
         ])
 
