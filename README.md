@@ -134,7 +134,7 @@ python main.py --version
 python main.py --scenario data/sample_scenario.json --output -
 ```
 
-GitHub Actions runs compile checks, all tests and a CLI JSON smoke test on Python 3.11, 3.12 and 3.13.
+GitHub Actions runs compile checks, all tests and a CLI JSON smoke test on Python 3.11, 3.12 and 3.13. A separate job builds the Docker image, runs the sample scenario inside the container and verifies that the runtime user is non-root.
 
 ## Docker
 

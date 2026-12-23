@@ -6,6 +6,8 @@ import sys
 import tempfile
 import unittest
 
+from src.ipafse.cli import _check_json_depth
+
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "data" / "sample_scenario.json"
 
@@ -20,7 +22,7 @@ class CliTests(unittest.TestCase):
     def test_version_flag_reports_package_version(self):
         result = self.invoke("--version")
         self.assertEqual(result.returncode, 0)
-        self.assertIn("1.1.0", result.stdout)
+        self.assertIn("1.2.0", result.stdout)
 
     def test_sample_scenario_produces_json(self):
         result = self.invoke("--scenario", SAMPLE)
@@ -66,6 +68,13 @@ class CliTests(unittest.TestCase):
             result = self.invoke("--scenario", path)
             self.assertEqual(result.returncode, 2)
             self.assertIn("nesting exceeds", result.stderr)
+
+    def test_json_depth_limit_accepts_exact_boundary(self):
+        _check_json_depth("[" * 64 + "0" + "]" * 64)
+
+    def test_json_depth_limit_rejects_first_excess_level(self):
+        with self.assertRaisesRegex(ValueError, "supported depth of 64"):
+            _check_json_depth("[" * 65 + "0" + "]" * 65)
 
     def test_brackets_inside_json_strings_do_not_count_as_nesting(self):
         with tempfile.TemporaryDirectory() as directory:

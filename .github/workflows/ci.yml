@@ -37,3 +37,18 @@ jobs:
         run: |
           python main.py --scenario data/sample_scenario.json --output report.json
           python -c "import json; r=json.load(open('report.json', encoding='utf-8')); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5"
+
+  docker-smoke:
+    name: Docker image smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build image
+        run: docker build --pull=false -t ipafse:ci .
+      - name: Run bundled scenario
+        run: |
+          docker run --rm ipafse:ci > report.json
+          python3 -c "import json; r=json.load(open('report.json', encoding='utf-8')); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5"
+      - name: Verify non-root runtime
+        run: docker run --rm --entrypoint id ipafse:ci | grep -q 'uid=10001(appuser)'

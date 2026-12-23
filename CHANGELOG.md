@@ -10,4 +10,6 @@
 - Add category/status/event breakdowns, turnaround percentiles, hourly throughput, active-work counts and bottleneck indicators.
 - Reject JSON nesting beyond 64 levels with a string-aware pre-parse guard and an actionable CLI validation error.
 - Add a version flag and a JSON Schema for editor-assisted scenario authoring.
+- Enforce a 64-level JSON nesting limit before parsing.
+- Verify the Docker image build, sample run and non-root user in CI.
 - Add CLI, sample scenario, automated tests, multi-version CI and non-root Docker packaging.

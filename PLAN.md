@@ -11,7 +11,7 @@ Build a deterministic, dependency-free simulator for passenger, cargo and vehicl
 - [x] Produce deterministic flow, hub, route and network metrics, including category breakdowns, percentiles and bottleneck indicators.
 - [x] Provide a CLI, version command, JSON Schema, sample scenario and safe JSON report writes.
 - [x] Cover validation, capacity, priorities, simultaneous events, horizon boundaries, deterministic behavior and CLI errors, including pathological JSON nesting.
-- [x] Add multi-version Python CI and a container entry point.
+- [x] Add multi-version Python CI, Docker build/run verification and a non-root container entry point.
 - [x] Document architecture, assumptions, limits, configuration and troubleshooting.
 - [ ] Verify the published commit with a remote Actions run and clean clone.
 - [ ] Create the backup and release tags if the available GitHub operations support tag creation.
