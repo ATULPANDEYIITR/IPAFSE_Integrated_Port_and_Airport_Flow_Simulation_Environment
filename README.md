@@ -150,7 +150,7 @@ The image runs as a non-root user and exposes no network service.
 
 ## Configuration and security
 
-No environment variables, credentials, database, external API or network access are required. `.env.example` documents this configuration surface. Scenario input is parsed as JSON and validated before simulation. Duplicate object keys are rejected to avoid ambiguous interpretation. The application uses only the Python standard library.
+No environment variables, credentials, database, external API or network access are required. `.env.example` documents this configuration surface. Scenario input is parsed as JSON and validated before simulation. Duplicate object keys and excessively nested documents are rejected to avoid ambiguous interpretation or parser crashes. The application uses only the Python standard library.
 
 ## Troubleshooting
 
