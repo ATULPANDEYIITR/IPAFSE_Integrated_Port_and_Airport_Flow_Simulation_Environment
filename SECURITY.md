@@ -23,7 +23,7 @@ The simulator treats scenario values as data. It does not evaluate expressions, 
 - JSON and optional flow CSV reports are written to a temporary file in the destination directory and then atomically replaced.
 - Output paths are checked so they cannot overwrite the source scenario.
 - JSON and CSV output paths must be different.
-- CSV export includes validated identifiers and enumerated categories, numeric fields and lifecycle timestamps; it does not export the free-text scenario name.
+- CSV export includes validated identifiers, enumerated categories, numeric fields and lifecycle timestamps. Selected route paths, route-leg records and intermediate-hub stop records are serialized as compact JSON strings inside their CSV cells; the free-text scenario name is not exported.
 - Output files are created with the host platform's temporary-file permissions. The application does not encrypt reports; protect scenario and report directories using the operating system's access controls.
 
 Atomic replacement reduces the chance of leaving a partially written report at its final path. It is not a backup, a multi-file transaction or a guarantee against every power-loss/filesystem failure.
