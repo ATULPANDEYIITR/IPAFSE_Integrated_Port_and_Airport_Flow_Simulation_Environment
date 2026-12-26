@@ -8,8 +8,10 @@
 - Added per-flow intermediate-hub service time. Positive handling time uses the intermediate hub's normal capacity and priority/FIFO queue; zero skips handling.
 - Added per-flow selected route, per-leg start/completion timestamps, intermediate-hub stop lifecycle, transport mode and routing summary metrics.
 - Extended JSON/CSV exports and updated the sample scenario to demonstrate road-to-rail transfer.
-- Added multi-leg scenario, path-selection, tie-breaking, intermediate-capacity, horizon and CSV regression tests. Current branch contains 75 test cases; 1.5.0 CI verification is pending.
+- Added multi-leg scenario, path-selection, tie-breaking, intermediate-capacity, horizon and CSV regression tests. Current branch contains 75 test cases; all 75 passed in GitHub Actions run #51929036231 on commit `43afd8b4bb3026f4d5b23b8acfa8109adb7a8af9`.
 - Package, CLI, report and Docker image version are aligned at 1.5.0.
+- Python 3.11, 3.12 and 3.13: compilation, 75 tests, CLI sample validation, JSON/CSV export, wheel and source distribution builds, source-archive content checks, wheel rebuild from sdist, installation and `pip check` passed.
+- Docker: wheel-based image build and multi-leg sample passed under a read-only root filesystem, temporary /tmp, dropped capabilities and no-new-privileges; non-root UID 10001 and OCI version-label checks passed.
 - Route choice is static for the simulation and based on configured travel time or leg count; live congestion-aware re-routing is not implemented.
 
 
