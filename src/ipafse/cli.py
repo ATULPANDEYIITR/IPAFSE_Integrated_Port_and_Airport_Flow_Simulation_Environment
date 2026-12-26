@@ -24,6 +24,11 @@ FLOW_CSV_FIELDS = (
     "priority",
     "arrival_minute",
     "status",
+    "routing_policy",
+    "selected_route",
+    "route_legs",
+    "transfer_service_minutes",
+    "transfer_hub_stops",
     "origin_started_at",
     "origin_completed_at",
     "transfer_started_at",
@@ -166,7 +171,15 @@ def write_flows_csv(
                 lineterminator="\n",
             )
             writer.writeheader()
-            writer.writerows(report["flows"])
+            rows = []
+            for flow in report["flows"]:
+                row = dict(flow)
+                for field_name in ("selected_route", "route_legs", "transfer_hub_stops"):
+                    row[field_name] = json.dumps(
+                        row[field_name], ensure_ascii=False, allow_nan=False, separators=(",", ":")
+                    )
+                rows.append(row)
+            writer.writerows(rows)
             handle.flush()
             os.fsync(handle.fileno())
         os.replace(temporary, target)
