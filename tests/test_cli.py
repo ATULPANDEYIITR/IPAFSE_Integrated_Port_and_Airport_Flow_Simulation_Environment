@@ -1,4 +1,5 @@
 """CLI behavior and file-safety tests."""
+import csv
 import json
 from pathlib import Path
 import subprocess
@@ -99,6 +100,83 @@ class CliTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("cannot read scenario file", result.stderr)
 
+    def test_validate_only_accepts_valid_scenario_without_running(self):
+        result = self.invoke("--scenario", SAMPLE, "--validate-only")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Scenario is valid:", result.stdout)
+        self.assertIn("Integrated port and airport flow demonstration", result.stdout)
+
+    def test_validate_only_rejects_json_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "report.json"
+            result = self.invoke("--scenario", SAMPLE, "--validate-only", "--output", target)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("cannot be combined", result.stderr)
+            self.assertFalse(target.exists())
+
+    def test_validate_only_rejects_csv_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "flows.csv"
+            result = self.invoke("--scenario", SAMPLE, "--validate-only", "--flows-csv", target)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("cannot be combined", result.stderr)
+            self.assertFalse(target.exists())
+
+    def test_validate_only_still_rejects_invalid_scenario(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "invalid.json"
+            path.write_text("{}", encoding="utf-8")
+            result = self.invoke("--scenario", path, "--validate-only")
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("missing required field", result.stderr)
+
+    def test_flow_csv_and_json_report_are_written(self):
+        with tempfile.TemporaryDirectory() as directory:
+            json_path = Path(directory) / "report.json"
+            csv_path = Path(directory) / "flows.csv"
+            result = self.invoke(
+                "--scenario", SAMPLE,
+                "--output", json_path,
+                "--flows-csv", csv_path,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(json_path.read_text(encoding="utf-8"))
+            self.assertEqual(report["summary"]["total_flows"], 5)
+            with csv_path.open(newline="", encoding="utf-8") as handle:
+                rows = list(csv.DictReader(handle))
+            self.assertEqual(len(rows), 5)
+            self.assertEqual(rows[0]["id"], "cargo-001")
+            self.assertEqual(rows[0]["status"], "completed")
+            self.assertIn("turnaround_minutes", rows[0])
+            self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
+
+    def test_flow_csv_cannot_overwrite_input_scenario(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "scenario.json"
+            original = SAMPLE.read_text(encoding="utf-8")
+            path.write_text(original, encoding="utf-8")
+            result = self.invoke("--scenario", path, "--flows-csv", path)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("must not overwrite the input", result.stderr)
+            self.assertEqual(path.read_text(encoding="utf-8"), original)
+            self.assertEqual(result.stdout, "")
+
+    def test_json_and_csv_output_paths_must_differ(self):
+        with tempfile.TemporaryDirectory() as directory:
+            target = Path(directory) / "report.out"
+            result = self.invoke(
+                "--scenario", SAMPLE,
+                "--output", target,
+                "--flows-csv", target,
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("must be different", result.stderr)
+            self.assertFalse(target.exists())
+
+    def test_flow_csv_cannot_use_standard_output(self):
+        result = self.invoke("--scenario", SAMPLE, "--flows-csv", "-")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("standard output is reserved for JSON", result.stderr)
 
 if __name__ == "__main__":
     unittest.main()
