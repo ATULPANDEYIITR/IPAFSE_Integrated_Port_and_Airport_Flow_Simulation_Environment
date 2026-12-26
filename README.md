@@ -139,6 +139,8 @@ tests/
 
 The engine schedules arrivals and processing completions in a min-heap. All events at the same simulation minute are applied before resource dispatch. Each hub and route owns its queue and capacity. Higher-priority jobs are selected first; equal priorities are FIFO. Processing is non-preemptive. The simulator stops at the configured horizon and reports active or queued work without marking it complete.
 
+Detailed design and metric definitions are documented in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The application's actual security boundaries and operational cautions are documented in [SECURITY.md](SECURITY.md).
+
 ## Tests and CI
 
 ```bash
