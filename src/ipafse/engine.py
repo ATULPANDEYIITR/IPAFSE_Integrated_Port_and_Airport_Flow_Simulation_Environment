@@ -61,8 +61,12 @@ class SimulationEngine:
         ).encode("utf-8")
         self.scenario_sha256 = hashlib.sha256(canonical_scenario).hexdigest()
         self.flows: dict[str, _Flow] = {}
+        selected_paths: dict[tuple[str, str], tuple[TransferRoute, ...] | None] = {}
         for request in scenario.flows:
-            path = scenario.find_route_path(request.origin, request.destination)
+            pair = (request.origin, request.destination)
+            if pair not in selected_paths:
+                selected_paths[pair] = scenario.find_route_path(*pair)
+            path = selected_paths[pair]
             if path is None:
                 raise ValueError(
                     f"no directed route path from {request.origin} to {request.destination}"
