@@ -7,7 +7,7 @@
 - Updated Docker to build a wheel in a builder stage and install it into a separate Python 3.13 runtime stage.
 - Retained non-root UID 10001 and extended CI to test read-only root filesystem execution, a temporary /tmp, dropped capabilities and no-new-privileges.
 - Added a deployment guide for wheel installation, source use, Docker, recurring jobs, upgrades and uninstall.
-- Added package metadata and module entry-point regression tests. The current branch contains 54 test cases; 1.4.0 CI verification is pending.
+- Added package metadata and module entry-point regression tests. The current branch contains 55 test cases; 1.4.0 CI verification is pending.
 - Package metadata, CLI --version and simulation report engine version are aligned at 1.4.0.
 - No hosted web service, API, database, or runtime credential is introduced.
 
