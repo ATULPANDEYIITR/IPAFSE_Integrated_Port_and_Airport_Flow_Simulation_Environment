@@ -14,6 +14,10 @@ Build a deterministic, dependency-free simulator for passenger, cargo and vehicl
 - [x] Add multi-version Python CI, Docker build/run verification and a non-root container entry point.
 - [x] Add a validation-only preflight command and atomic per-flow CSV export.
 - [x] Add architecture/security documentation and align JSON Schema name validation with runtime behavior.
+- [x] Add PEP 517 packaging, a console command and a Python module entry point.
+- [x] Build Docker from the wheel and document restricted read-only runtime deployment.
+- [x] Add CI checks for wheel installation and hardened Docker execution.
+- [ ] Verify 1.4.0 packaging and hardened Docker changes across the full CI matrix.
 - [x] Document architecture, assumptions, limits, configuration and troubleshooting.
 - [x] Verify the development branch on GitHub Actions across Python 3.11, 3.12 and 3.13 plus Docker; hosted runners checked out the branch commit cleanly.
 - [ ] Create the backup and release tags if the available GitHub operations support tag creation.
