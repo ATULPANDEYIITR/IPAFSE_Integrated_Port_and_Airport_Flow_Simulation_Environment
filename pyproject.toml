@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ipafse"
+version = "1.4.0"
+description = "Deterministic simulation of passenger, cargo and vehicle flows between port and airport hubs."
+readme = "README.md"
+requires-python = ">=3.11"
+keywords = ["simulation", "port", "airport", "discrete-event", "transport"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Scientific/Engineering :: Information Analysis",
+  "Topic :: Scientific/Engineering :: Simulation",
+]
+dependencies = []
+
+[project.scripts]
+ipafse = "ipafse.cli:main"
+
+[project.urls]
+Source = "https://github.com/ATULPANDEYIITR/IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment"
+Issues = "https://github.com/ATULPANDEYIITR/IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment/issues"
+
+[tool.setuptools]
+packages = ["ipafse"]
+
+[tool.setuptools.package-dir]
+ipafse = "src/ipafse"
