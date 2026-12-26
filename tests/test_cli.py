@@ -148,6 +148,10 @@ class CliTests(unittest.TestCase):
             self.assertEqual(rows[0]["id"], "cargo-001")
             self.assertEqual(rows[0]["status"], "completed")
             self.assertIn("turnaround_minutes", rows[0])
+            self.assertEqual(rows[0]["routing_policy"], "fastest")
+            self.assertGreaterEqual(len(json.loads(rows[0]["selected_route"])), 2)
+            self.assertEqual(len(json.loads(rows[0]["route_legs"])), 2)
+            self.assertEqual(len(json.loads(rows[0]["transfer_hub_stops"])), 1)
             self.assertEqual(list(Path(directory).glob(".*.tmp")), [])
 
     def test_flow_csv_cannot_overwrite_input_scenario(self):
