@@ -167,14 +167,14 @@ GitHub Actions runs compilation, tests, source CLI smoke checks and wheel-build/
 ## Docker
 
 ```bash
-docker build -t ipafse:1.4.0 .
-docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges ipafse:1.4.0
+docker build -t ipafse:1.5.0 .
+docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges ipafse:1.5.0
 ```
 
 Run a custom scenario after creating the host `output` directory:
 
 ```bash
-docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges --mount type=bind,src="$PWD/scenario.json",dst=/app/scenario.json,readonly --mount type=bind,src="$PWD/output",dst=/app/output ipafse:1.4.0 --scenario /app/scenario.json --output /app/output/report.json --flows-csv /app/output/flows.csv
+docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges --mount type=bind,src="$PWD/scenario.json",dst=/app/scenario.json,readonly --mount type=bind,src="$PWD/output",dst=/app/output ipafse:1.5.0 --scenario /app/scenario.json --output /app/output/report.json --flows-csv /app/output/flows.csv
 ```
 
 The image installs the built Python wheel, runs as UID 10001 and exposes no network service. The mounted output directory must be writable by that UID or its mapped group. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment and permissions guidance.
