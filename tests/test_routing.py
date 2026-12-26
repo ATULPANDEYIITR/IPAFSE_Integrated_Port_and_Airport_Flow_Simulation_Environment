@@ -70,6 +70,8 @@ class MultiLegRoutingTests(unittest.TestCase):
         self.assertEqual(report["simulation"]["routing"]["selected_mode_counts"], {
             "rail": 1, "road": 1,
         })
+        self.assertEqual(report["simulation"]["event_counts"]["route_finished"], 2)
+        self.assertEqual(report["simulation"]["event_counts"]["transfer_hub_finished"], 1)
 
     def test_fewest_legs_policy_can_prefer_a_slower_direct_route(self):
         report = simulate(scenario([make_flow()], policy="fewest_legs"))
