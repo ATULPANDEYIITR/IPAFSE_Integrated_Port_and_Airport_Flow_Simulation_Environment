@@ -72,7 +72,7 @@ Events exactly at the horizon are included. A job may therefore start at the hor
 
 ## Complexity and limits
 
-For F flows, the engine schedules at most four lifecycle events per flow. Heap-based event and resource-queue operations have logarithmic insertion/removal cost; the principal simulation work is therefore approximately O(F log F) time and O(F + H + R) memory, where H is the number of hubs and R is the number of routes. Report generation adds linear scans and sorting of completed turnaround values.
+Let F be the number of flows, P the number of distinct origin/destination pairs, H the number of hubs, R the number of configured routes and L the total number of route legs selected by all flows. Route selection runs once per distinct pair using a priority-queue graph search, approximately O(P × (H + R) log H). Simulation schedules O(F + L) events and uses heap-based event/resource queues, approximately O((F + L) log(F + L)) time and O(F + H + R + L) memory. Intermediate transfer handling adds at most one hub-completion event per intermediate stop when its configured duration is positive. Report generation adds linear scans and sorting of completed turnaround values.
 
 Runtime limits are enforced by the domain model: at most 100 hubs, 2,000 routes, 10,000 flows and a 525,600-minute horizon. Per-resource capacity is limited to 1,000. These are input bounds, not a statement that every maximum-sized scenario has been benchmarked on every supported machine.
 
