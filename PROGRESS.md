@@ -8,7 +8,7 @@
 - Added per-flow intermediate-hub service time. Positive handling time uses the intermediate hub's normal capacity and priority/FIFO queue; zero skips handling.
 - Added per-flow selected route, per-leg start/completion timestamps, intermediate-hub stop lifecycle, transport mode and routing summary metrics.
 - Extended JSON/CSV exports and updated the sample scenario to demonstrate road-to-rail transfer.
-- Added multi-leg scenario, path-selection, tie-breaking, intermediate-capacity, horizon and CSV regression tests. Current branch contains 74 test cases; 1.5.0 CI verification is pending.
+- Added multi-leg scenario, path-selection, tie-breaking, intermediate-capacity, horizon and CSV regression tests. Current branch contains 75 test cases; 1.5.0 CI verification is pending.
 - Package, CLI, report and Docker image version are aligned at 1.5.0.
 - Route choice is static for the simulation and based on configured travel time or leg count; live congestion-aware re-routing is not implemented.
 
