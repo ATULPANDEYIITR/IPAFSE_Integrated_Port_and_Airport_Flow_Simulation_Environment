@@ -19,6 +19,10 @@ class DocumentationTests(unittest.TestCase):
         )
         self.assertFalse(schema["additionalProperties"])
         self.assertEqual(schema["properties"]["name"]["pattern"], "^[\\s\\S]*\\S[\\s\\S]*$")
+        self.assertEqual(schema["properties"]["routing_policy"]["enum"], ["fastest", "fewest_legs"])
+        self.assertIn("intermodal_terminal", schema["$defs"]["hub"]["properties"]["kind"]["enum"])
+        self.assertIn("mode", schema["$defs"]["route"]["properties"])
+        self.assertIn("transfer_service_minutes", schema["$defs"]["flow"]["properties"])
         self.assertIn("port", [
             item["contains"]["properties"]["kind"]["const"]
             for item in schema["properties"]["hubs"]["allOf"]
