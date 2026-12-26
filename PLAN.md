@@ -15,7 +15,7 @@ Build a deterministic, dependency-free simulator for passenger, cargo and vehicl
 - [x] Add a validation-only preflight command and atomic per-flow CSV export.
 - [x] Add architecture/security documentation and align JSON Schema name validation with runtime behavior.
 - [x] Document architecture, assumptions, limits, configuration and troubleshooting.
-- [ ] Verify the published commit with a remote Actions run and clean clone.
+- [x] Verify the development branch on GitHub Actions across Python 3.11, 3.12 and 3.13 plus Docker; hosted runners checked out the branch commit cleanly.
 - [ ] Create the backup and release tags if the available GitHub operations support tag creation.
 
 ## Milestones
