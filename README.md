@@ -16,7 +16,6 @@ IPAFSE is a deterministic, dependency-free Python simulator for passenger, cargo
 ## Requirements and setup
 
 - Python 3.11 or newer.
-- Python 3.11 or newer.
 - No third-party runtime dependencies; setuptools is used only by the PEP 517 build process.
 - Docker is optional.
 
@@ -24,8 +23,6 @@ IPAFSE is a deterministic, dependency-free Python simulator for passenger, cargo
 git clone https://github.com/ATULPANDEYIITR/IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment.git
 cd IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment
 python -m compileall -q main.py src tests
-python -m pip install .
-ipafse --version
 ```
 
 The installation creates the `ipafse` console command. The equivalent module command is `python -m ipafse`. For wheel building, Docker usage and scheduled deployments, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
@@ -42,6 +39,13 @@ On macOS or Linux:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
+```
+
+Install the application into the active virtual environment:
+
+```bash
+python -m pip install .
+ipafse --version
 ```
 
 Check the installed application version with `ipafse --version`, `python -m ipafse --version` or `python main.py --version`. All entry points use the package version reported by `src/ipafse/__init__.py`.
