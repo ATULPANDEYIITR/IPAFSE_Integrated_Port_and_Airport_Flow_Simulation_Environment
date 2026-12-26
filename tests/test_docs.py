@@ -91,7 +91,7 @@ class DocumentationTests(unittest.TestCase):
     def test_sample_scenario_matches_schema_top_level_shape(self):
         schema = json.loads((ROOT / "docs" / "scenario.schema.json").read_text(encoding="utf-8"))
         sample = json.loads((ROOT / "data" / "sample_scenario.json").read_text(encoding="utf-8"))
-        self.assertEqual(set(sample), set(schema["required"]))
+        self.assertEqual(set(sample), set(schema["required"]) | {"routing_policy"})
         self.assertTrue(all(isinstance(hub, dict) for hub in sample["hubs"]))
         self.assertTrue(all(isinstance(route, dict) for route in sample["routes"]))
         self.assertTrue(all(isinstance(flow, dict) for flow in sample["flows"]))
