@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add deterministic multi-leg route selection over directed port, intermodal-terminal and airport networks.
+- Add configurable `fastest` and `fewest_legs` routing policies with stable route-ID tie-breaking.
+- Add transport-mode metadata for road, rail, sea, air, other and unspecified route legs.
+- Add optional transfer handling at every intermediate hub, consuming that hub's configured capacity and queue.
+- Report selected paths, per-leg lifecycle timestamps, transfer-hub stops, route modes and routing summaries.
+- Extend CSV export with compact JSON fields for selected routes, route legs and intermediate-hub stops.
+- Update the sample scenario to demonstrate road-to-rail transfer and bump the package/report version to 1.5.0.
 - Add PEP 517 package metadata and an installable `ipafse` console command.
 - Add `python -m ipafse` as a module entry point.
 - Build the Docker image from a wheel in a separate builder stage and run the installed package as UID 10001.
