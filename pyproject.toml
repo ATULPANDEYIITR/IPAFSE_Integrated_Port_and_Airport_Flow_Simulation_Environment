@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ipafse"
-version = "1.4.0"
+version = "1.5.0"
 description = "Deterministic simulation of passenger, cargo and vehicle flows between port and airport hubs."
 readme = "README.md"
 requires-python = ">=3.11"
