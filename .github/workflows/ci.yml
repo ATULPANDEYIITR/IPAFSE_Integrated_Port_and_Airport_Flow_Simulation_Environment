@@ -35,8 +35,9 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: CLI smoke test
         run: |
-          python main.py --scenario data/sample_scenario.json --output report.json
-          python -c "import json; r=json.load(open('report.json', encoding='utf-8')); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5"
+          python main.py --scenario data/sample_scenario.json --validate-only
+          python main.py --scenario data/sample_scenario.json --output report.json --flows-csv flows.csv
+          python -c "import csv, json; r=json.load(open('report.json', encoding='utf-8')); rows=list(csv.DictReader(open('flows.csv', newline='', encoding='utf-8'))); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5; assert len(rows) == 5; assert all(row['status'] == 'completed' for row in rows)"
 
   docker-smoke:
     name: Docker image smoke test
