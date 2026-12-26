@@ -148,6 +148,16 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(port["busy_minutes"], 10)
         self.assertEqual(report["summary"]["bottleneck_resource"]["id"], "port")
 
+    def test_report_includes_stable_canonical_scenario_fingerprint(self):
+        items = [flow("fingerprint")]
+        first = run(items)
+        second = run(items)
+        fingerprint = first["simulation"]["scenario_sha256"]
+        self.assertRegex(fingerprint, r"^[0-9a-f]{64}$")
+        self.assertEqual(fingerprint, second["simulation"]["scenario_sha256"])
+        changed_capacity = run(items, origin_capacity=2)
+        self.assertNotEqual(fingerprint, changed_capacity["simulation"]["scenario_sha256"])
+
     def test_report_is_deterministic(self):
         items = [flow("a"), flow("b", arrival=2, priority=5)]
         self.assertEqual(run(items), run(items))
