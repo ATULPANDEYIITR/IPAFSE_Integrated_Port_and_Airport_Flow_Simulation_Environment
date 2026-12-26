@@ -123,6 +123,8 @@ The command removes the Python package, not scenario files or reports created ou
 
 ## Release and publication status
 
+After this change is merged, a maintainer can create and publish a GitHub Release whose tag matches the version in pyproject.toml (for example, v1.4.0). The release workflow checks the tag/version match, builds the wheel and source archive, installs the wheel and verifies the console command, generates SHA-256 checksums, and attaches the distribution files to that GitHub Release. The workflow does not publish to PyPI and does not create or sign the release tag.
+
 This repository contains the packaging metadata and CI verification for the 1.4.0 development line. A successful GitHub Actions build does not by itself mean a package has been published to PyPI or that a signed production release exists. Install from a wheel built from the reviewed repository commit unless a trusted distribution channel is separately announced.
 
 ## Deployment checklist
