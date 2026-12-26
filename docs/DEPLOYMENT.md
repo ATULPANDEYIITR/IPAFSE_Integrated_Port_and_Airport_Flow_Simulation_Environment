@@ -102,7 +102,7 @@ The container has no listening port. Do not configure a load balancer or HTTP he
 
 Use the operating system's scheduler to invoke the command with fixed scenario and output paths. Send stdout/stderr to the scheduler's log collection and alert on a non-zero exit code. Use a unique output filename or a controlled retention policy so a previous report is not unexpectedly overwritten. Do not schedule simultaneous jobs that write to the same output paths.
 
-For reproducibility, archive the scenario file with each run's JSON and CSV reports and record the installed IPAFSE version. The report already contains the scenario name, horizon and engine version; it does not currently embed a cryptographic hash of the scenario file or a wall-clock run timestamp.
+For reproducibility, archive the original scenario file with each run's JSON and CSV reports and record the installed IPAFSE version. The JSON report contains the scenario name, horizon, engine version and `simulation.scenario_sha256`: a SHA-256 fingerprint of the canonical validated model. This fingerprint is stable across formatting-only changes to the input JSON; it is not a digest of the original file bytes, a digital signature or proof of who supplied the scenario. Reports do not currently embed a wall-clock run timestamp.
 
 ## Upgrade and uninstall
 
