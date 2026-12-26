@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Build a deterministic, dependency-free simulator for passenger, cargo and vehicle flows moving between port and airport hubs.
+Build a deterministic, dependency-free simulator for passenger, cargo and vehicle flows across multi-leg port, intermodal-terminal and airport networks.
 
 ## Definition of done
 
@@ -13,6 +13,8 @@ Build a deterministic, dependency-free simulator for passenger, cargo and vehicl
 - [x] Cover validation, capacity, priorities, simultaneous events, horizon boundaries, deterministic behavior and CLI errors, including pathological JSON nesting.
 - [x] Add multi-version Python CI, Docker build/run verification and a non-root container entry point.
 - [x] Add a validation-only preflight command and atomic per-flow CSV export.
+- [x] Add deterministic fastest/fewest-legs route selection across directed multi-leg networks.
+- [x] Add route modes, optional intermediate-hub handling and per-leg reporting/CSV export.
 - [x] Add architecture/security documentation and align JSON Schema name validation with runtime behavior.
 - [x] Add PEP 517 packaging, a console command and a Python module entry point.
 - [x] Build Docker from the wheel and document restricted read-only runtime deployment.
