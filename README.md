@@ -16,14 +16,19 @@ IPAFSE is a deterministic, dependency-free Python simulator for passenger, cargo
 ## Requirements and setup
 
 - Python 3.11 or newer.
-- No third-party Python packages.
+- Python 3.11 or newer.
+- No third-party runtime dependencies; setuptools is used only by the PEP 517 build process.
 - Docker is optional.
 
 ```bash
 git clone https://github.com/ATULPANDEYIITR/IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment.git
 cd IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment
 python -m compileall -q main.py src tests
+python -m pip install .
+ipafse --version
 ```
+
+The installation creates the `ipafse` console command. The equivalent module command is `python -m ipafse`. For wheel building, Docker usage and scheduled deployments, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 On Windows PowerShell:
 
@@ -39,7 +44,7 @@ python -m venv .venv
 source .venv/bin/activate
 ```
 
-Check the installed application and report engine version with `python main.py --version`. Both use the package version reported by `src/ipafse/__init__.py`.
+Check the installed application version with `ipafse --version`, `python -m ipafse --version` or `python main.py --version`. All entry points use the package version reported by `src/ipafse/__init__.py`.
 
 ## Run a simulation
 
@@ -50,13 +55,13 @@ python main.py --scenario data/sample_scenario.json
 Validate a scenario without running the simulation:
 
 ```bash
-python main.py --scenario data/sample_scenario.json --validate-only
+ipafse --scenario data/sample_scenario.json --validate-only
 ```
 
 Write the JSON report and a per-flow CSV export:
 
 ```bash
-python main.py --scenario data/sample_scenario.json --output output/report.json --flows-csv output/flows.csv
+ipafse --scenario data/sample_scenario.json --output output/report.json --flows-csv output/flows.csv
 ```
 
 Write a JSON report to a file:
@@ -146,28 +151,29 @@ Detailed design and metric definitions are documented in [docs/ARCHITECTURE.md](
 ```bash
 python -m compileall -q main.py src tests
 python -m unittest discover -s tests -v
-python main.py --version
-python main.py --scenario data/sample_scenario.json --validate-only
-python main.py --scenario data/sample_scenario.json --output -
-python main.py --scenario data/sample_scenario.json --output output/report.json --flows-csv output/flows.csv
+python -m pip wheel --no-deps --wheel-dir wheelhouse .
+python -m pip install --no-deps wheelhouse/*.whl
+ipafse --version
+python -m ipafse --scenario data/sample_scenario.json --validate-only
+ipafse --scenario data/sample_scenario.json --output output/report.json --flows-csv output/flows.csv
 ```
 
-GitHub Actions runs compile checks, all tests and a CLI JSON smoke test on Python 3.11, 3.12 and 3.13. A separate job builds the Docker image, runs the sample scenario inside the container and verifies that the runtime user is non-root.
+GitHub Actions runs compilation, tests, source CLI smoke checks and wheel-build/install smoke checks on Python 3.11, 3.12 and 3.13. The Docker job builds from the wheel, runs the sample under a read-only filesystem with dropped capabilities, and verifies the non-root UID and image version label.
 
 ## Docker
 
 ```bash
-docker build -t ipafse:local .
-docker run --rm ipafse:local
+docker build -t ipafse:1.4.0 .
+docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges ipafse:1.4.0
 ```
 
-Run a custom scenario:
+Run a custom scenario after creating the host `output` directory:
 
 ```bash
-docker run --rm -v "$PWD/scenario.json:/app/scenario.json:ro" ipafse:local --scenario /app/scenario.json
+docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges --mount type=bind,src="$PWD/scenario.json",dst=/app/scenario.json,readonly --mount type=bind,src="$PWD/output",dst=/app/output ipafse:1.4.0 --scenario /app/scenario.json --output /app/output/report.json --flows-csv /app/output/flows.csv
 ```
 
-The image runs as a non-root user and exposes no network service.
+The image installs the built Python wheel, runs as UID 10001 and exposes no network service. The mounted output directory must be writable by that UID or its mapped group. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment and permissions guidance.
 
 ## Configuration and security
 
