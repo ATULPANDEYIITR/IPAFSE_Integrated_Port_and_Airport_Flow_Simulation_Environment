@@ -47,6 +47,18 @@ Check the installed application and report engine version with `python main.py -
 python main.py --scenario data/sample_scenario.json
 ```
 
+Validate a scenario without running the simulation:
+
+```bash
+python main.py --scenario data/sample_scenario.json --validate-only
+```
+
+Write the JSON report and a per-flow CSV export:
+
+```bash
+python main.py --scenario data/sample_scenario.json --output output/report.json --flows-csv output/flows.csv
+```
+
 Write a JSON report to a file:
 
 ```bash
@@ -54,6 +66,7 @@ python main.py --scenario data/sample_scenario.json --output output/report.json
 ```
 
 Omit `--output` or use `--output -` to write to standard output. Report files are written to a temporary file and atomically replaced. The CLI returns exit code `0` on success and `2` for invalid input or output errors.
+`--validate-only` returns exit code `0` after scenario validation and does not run the engine. It cannot be combined with report output options. `--flows-csv` is optional, requires a file path, and cannot target the input scenario or the JSON report destination. Each output file is written through a temporary file and atomically replaced.
 
 ## Scenario configuration
 
@@ -105,6 +118,7 @@ The JSON report contains:
 - `summary`: total, arrived, completed, incomplete and not-yet-arrived flows; completion rate; average completed turnaround; average queue wait; network utilization.
 - `hubs` and `routes`: capacity, active jobs at the horizon, queue depth and high-water mark, busy minutes, utilization and average wait for dispatched jobs.
 - `flows`: category, route, priority, lifecycle timestamps, end status, accumulated wait and turnaround when complete.
+- Optional `--flows-csv` export: one row per flow with the same lifecycle timestamps, status, queue wait and completed turnaround fields. The CSV is UTF-8 with a header row and is atomically replaced like the JSON report.
 - `summary.flow_categories`: per-category totals, arrivals, completions, completion rates, average queue wait and completed turnaround.
 - `summary.flow_status_counts` and `simulation.event_counts`: counts by current flow state and event type.
 - `summary.completed_turnaround_percentiles_minutes`: linearly interpolated p50, p90 and p95 turnaround among completed flows.
@@ -131,7 +145,9 @@ The engine schedules arrivals and processing completions in a min-heap. All even
 python -m compileall -q main.py src tests
 python -m unittest discover -s tests -v
 python main.py --version
+python main.py --scenario data/sample_scenario.json --validate-only
 python main.py --scenario data/sample_scenario.json --output -
+python main.py --scenario data/sample_scenario.json --output output/report.json --flows-csv output/flows.csv
 ```
 
 GitHub Actions runs compile checks, all tests and a CLI JSON smoke test on Python 3.11, 3.12 and 3.13. A separate job builds the Docker image, runs the sample scenario inside the container and verifies that the runtime user is non-root.
