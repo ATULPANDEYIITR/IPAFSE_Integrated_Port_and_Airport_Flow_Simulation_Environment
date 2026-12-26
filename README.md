@@ -85,14 +85,21 @@ An editor-friendly JSON Schema is provided at docs/scenario.schema.json. Runtime
 
 ```json
 {
-  "name": "Port to airport test",
-  "horizon_minutes": 120,
+  "name": "Port to airport via rail terminal",
+  "horizon_minutes": 180,
+  "routing_policy": "fastest",
   "hubs": [
     {"id": "port", "kind": "port", "capacity": 2},
+    {"id": "rail-terminal", "kind": "intermodal_terminal", "capacity": 2},
     {"id": "airport", "kind": "airport", "capacity": 3}
   ],
   "routes": [
-    {"origin": "port", "destination": "airport", "capacity": 2, "travel_minutes": 30}
+    {"origin": "port", "destination": "rail-terminal", "capacity": 2,
+     "travel_minutes": 20, "mode": "road"},
+    {"origin": "rail-terminal", "destination": "airport", "capacity": 2,
+     "travel_minutes": 35, "mode": "rail"},
+    {"origin": "port", "destination": "airport", "capacity": 1,
+     "travel_minutes": 90, "mode": "sea"}
   ],
   "flows": [
     {
@@ -101,8 +108,9 @@ An editor-friendly JSON Schema is provided at docs/scenario.schema.json. Runtime
       "origin": "port",
       "destination": "airport",
       "arrival_minute": 0,
-      "origin_service_minutes": 20,
-      "destination_service_minutes": 10,
+      "origin_service_minutes": 15,
+      "transfer_service_minutes": 10,
+      "destination_service_minutes": 12,
       "priority": 5
     }
   ]
