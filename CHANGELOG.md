@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Add a validation-only CLI mode that checks a scenario without running the simulation.
+- Add atomic per-flow CSV export alongside the existing JSON report.
+- Reject collisions between input, JSON report and CSV output paths.
+- Document architecture, simulation metric semantics and the actual CLI security boundaries.
+- Tighten the JSON Schema so whitespace-only scenario names are invalid.
+- Bump the package and report engine version to 1.3.0.
 - Implement event-driven simulation for passenger, cargo and vehicle flows across port and airport hubs.
 - Add separate processing capacity for hubs and directed transfer routes.
 - Add deterministic priority/FIFO queues and same-minute event batching.
