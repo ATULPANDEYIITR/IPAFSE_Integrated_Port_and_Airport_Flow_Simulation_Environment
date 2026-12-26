@@ -56,6 +56,8 @@ The installed console command is `ipafse`. The module entry point is also availa
 python -m ipafse --scenario /absolute/path/to/scenario.json --validate-only
 ```
 
+Scenario files can define a directed multi-leg route network. The `routing_policy` setting chooses `fastest` or `fewest_legs`; positive `transfer_service_minutes` applies handling at each intermediate hub and consumes that hub's configured capacity. Route selection is based on configured travel time or leg count before the run and does not re-route around live queue congestion.
+
 Use absolute paths in scheduled jobs so execution does not depend on the scheduler's working directory. The scenario and output directories must be readable/writable by the account running the simulation.
 
 ## Run from source
