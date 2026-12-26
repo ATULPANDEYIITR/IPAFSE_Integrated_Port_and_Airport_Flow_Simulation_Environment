@@ -38,16 +38,19 @@ jobs:
           python main.py --scenario data/sample_scenario.json --validate-only
           python main.py --scenario data/sample_scenario.json --output report.json --flows-csv flows.csv
           python -c "import csv, json; r=json.load(open('report.json', encoding='utf-8')); rows=list(csv.DictReader(open('flows.csv', newline='', encoding='utf-8'))); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5; assert len(r['simulation']['scenario_sha256']) == 64; assert len(rows) == 5; assert all(row['status'] == 'completed' for row in rows)"
-      - name: Build and install wheel
+      - name: Build source and wheel distributions, install built source archive
         run: |
-          python -m pip wheel --no-deps --wheel-dir wheelhouse .
-          python -m pip install --no-deps --force-reinstall wheelhouse/*.whl
+          python -m pip install build
+          python -m build --sdist --wheel --outdir dist
+          python -m pip wheel --no-deps --wheel-dir wheel-from-sdist dist/*.tar.gz
+          python -c "import glob, tarfile; names=tarfile.open(glob.glob('dist/*.tar.gz')[0]).getnames(); required=('README.md','main.py','MANIFEST.in','data/sample_scenario.json','docs/DEPLOYMENT.md','tests/test_docs.py'); assert all(any(name.endswith(item) for name in names) for item in required), names"
+          python -m pip install --no-deps --force-reinstall wheel-from-sdist/*.whl
           python -m pip check
           test "$(ipafse --version)" = "ipafse 1.4.0"
           test "$(python -m ipafse --version)" = "ipafse 1.4.0"
           python -m ipafse --scenario data/sample_scenario.json --validate-only
           ipafse --scenario data/sample_scenario.json --output installed-report.json --flows-csv installed-flows.csv
-          python -c "import csv, json; r=json.load(open('installed-report.json', encoding='utf-8')); rows=list(csv.DictReader(open('installed-flows.csv', newline='', encoding='utf-8'))); assert r['summary']['completed_flows'] == 5; assert len(rows) == 5"
+          python -c "import csv, json; r=json.load(open('installed-report.json', encoding='utf-8')); rows=list(csv.DictReader(open('installed-flows.csv', newline='', encoding='utf-8'))); assert r['summary']['completed_flows'] == 5; assert len(r['simulation']['scenario_sha256']) == 64; assert len(rows) == 5"
 
   docker-smoke:
     name: Docker image smoke test
