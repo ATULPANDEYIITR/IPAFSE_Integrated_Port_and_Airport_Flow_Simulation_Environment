@@ -1,5 +1,17 @@
 # IPAFSE progress
 
+## Current development branch: feat/csv-export-and-validation (1.4.0)
+
+- Added PEP 517 package metadata with no runtime dependencies and a wheel-installable `ipafse` console command.
+- Added the `python -m ipafse` entry point while preserving the root-level `main.py` source entry point.
+- Updated Docker to build a wheel in a builder stage and install it into a separate Python 3.13 runtime stage.
+- Retained non-root UID 10001 and extended CI to test read-only root filesystem execution, a temporary /tmp, dropped capabilities and no-new-privileges.
+- Added a deployment guide for wheel installation, source use, Docker, recurring jobs, upgrades and uninstall.
+- Added package metadata and module entry-point regression tests. The current branch contains 54 test cases; 1.4.0 CI verification is pending.
+- Package metadata, CLI --version and simulation report engine version are aligned at 1.4.0.
+- No hosted web service, API, database, or runtime credential is introduced.
+
+
 ## Completed
 
 - Replaced the initialization-only scaffold with a deterministic, dependency-free port and airport flow simulation engine.
@@ -47,7 +59,7 @@
 - The GitHub connector does not expose tag creation. The backup branch exists; the requested backup tag and a release tag remain pending.
 - IPAFSE is a CLI simulator with no hosted web endpoint or live operational integration.
 
-## Current development branch: feat/csv-export-and-validation
+## Previous 1.3.0 development branch and verification
 
 - Added --validate-only to check the complete scenario before simulation.
 - Added --flows-csv for a UTF-8 lifecycle export with one row per flow.
