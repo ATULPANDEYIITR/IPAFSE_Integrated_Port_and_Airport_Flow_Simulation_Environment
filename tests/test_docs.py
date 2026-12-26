@@ -15,6 +15,7 @@ class DocumentationTests(unittest.TestCase):
             {"name", "horizon_minutes", "hubs", "routes", "flows"},
         )
         self.assertFalse(schema["additionalProperties"])
+        self.assertEqual(schema["properties"]["name"]["pattern"], "^[\\s\\S]*\\S[\\s\\S]*$")
         self.assertIn("port", [
             item["contains"]["properties"]["kind"]["const"]
             for item in schema["properties"]["hubs"]["allOf"]
