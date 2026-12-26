@@ -49,7 +49,7 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(item["completed_at"], 25)
         self.assertEqual(item["turnaround_minutes"], 25)
         self.assertEqual(report["summary"]["completed_flows"], 1)
-        self.assertEqual(report["simulation"]["engine_version"], "1.3.0")
+        self.assertEqual(report["simulation"]["engine_version"], "1.4.0")
 
     def test_hub_capacity_creates_queue_wait(self):
         report = run([flow("a"), flow("b")])
