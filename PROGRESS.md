@@ -1,6 +1,19 @@
 # IPAFSE progress
 
-## Current development branch: feat/csv-export-and-validation (1.4.0)
+## Current development branch: feat/csv-export-and-validation (1.5.0)
+
+- Added directed multi-leg route selection across port, intermodal-terminal and airport hubs.
+- Added `fastest` and `fewest_legs` policies with deterministic travel-time/leg-count ordering and route-ID tie-breaking.
+- Added optional road, rail, sea, air and other mode metadata to transfer routes; legacy scenarios default to `unspecified`.
+- Added per-flow intermediate-hub service time. Positive handling time uses the intermediate hub's normal capacity and priority/FIFO queue; zero skips handling.
+- Added per-flow selected route, per-leg start/completion timestamps, intermediate-hub stop lifecycle, transport mode and routing summary metrics.
+- Extended JSON/CSV exports and updated the sample scenario to demonstrate road-to-rail transfer.
+- Added multi-leg scenario, path-selection, tie-breaking, intermediate-capacity, horizon and CSV regression tests. Current branch contains 74 test cases; 1.5.0 CI verification is pending.
+- Package, CLI, report and Docker image version are aligned at 1.5.0.
+- Route choice is static for the simulation and based on configured travel time or leg count; live congestion-aware re-routing is not implemented.
+
+
+## Previous 1.4.0 packaging and deployment work
 
 - Added PEP 517 package metadata with no runtime dependencies and a wheel-installable `ipafse` console command.
 - Added the `python -m ipafse` entry point while preserving the root-level `main.py` source entry point.
@@ -9,7 +22,7 @@
 - Added a deployment guide for wheel installation, source use, Docker, recurring jobs, upgrades and uninstall.
 - Added a version-checked GitHub Release workflow that builds the wheel/source archive, verifies the installed CLI and attaches SHA-256 checksums to a published GitHub Release; it does not publish to PyPI.
 - Added package metadata, module entry-point, release workflow and scenario fingerprint regression tests. The current branch contains 58 test cases; all 58 passed in GitHub Actions run #51912282033 on commit `726b135e9a29b4348582d458554c305eb647a2f2`.
-- Package metadata, CLI --version and simulation report engine version are aligned at 1.4.0.
+- Package metadata, CLI --version and simulation report engine version were aligned at 1.4.0.
 - Python 3.11, 3.12 and 3.13: compilation, all 58 tests, source/wheel distribution builds, wheel rebuilt from the source archive, install checks and CLI smoke checks passed.
 - Docker: wheel-based image build, bundled scenario under a read-only root filesystem, dropped capabilities, no-new-privileges, non-root UID 10001 and OCI version-label checks passed.
 - The release-upload workflow is configured but has not run; it requires a maintainer to publish a version-matched GitHub Release after merge.
