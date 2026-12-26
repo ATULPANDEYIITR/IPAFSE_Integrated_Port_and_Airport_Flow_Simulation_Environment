@@ -16,7 +16,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
 LABEL org.opencontainers.image.title="IPAFSE" \
-      org.opencontainers.image.description="Offline discrete-event simulation for integrated port and airport flows" \
+      org.opencontainers.image.description="Offline multi-leg discrete-event simulation for integrated port and airport flows" \
       org.opencontainers.image.version="1.5.0"
 
 WORKDIR /app
