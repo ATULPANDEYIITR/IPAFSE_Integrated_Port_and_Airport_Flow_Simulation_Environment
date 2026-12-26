@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add PEP 517 package metadata and an installable `ipafse` console command.
+- Add `python -m ipafse` as a module entry point.
+- Build the Docker image from a wheel in a separate builder stage and run the installed package as UID 10001.
+- Add wheel build/install and installed-entrypoint checks to the Python CI matrix.
+- Run the Docker smoke test with a read-only root filesystem, a temporary `/tmp`, dropped capabilities and `no-new-privileges`.
+- Add wheel, source, Docker and scheduled-job deployment guidance.
+- Set the package and report engine version to 1.4.0.
 - Add a validation-only CLI mode that checks a scenario without running the simulation.
 - Add atomic per-flow CSV export alongside the existing JSON report.
 - Reject collisions between input, JSON report and CSV output paths.
