@@ -1,8 +1,10 @@
 """Deterministic discrete-event simulator for port and airport flows."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
+import hashlib
 import heapq
+import json
 from typing import Any
 
 from . import __version__
@@ -43,6 +45,14 @@ class SimulationEngine:
 
     def __init__(self, scenario: Scenario):
         self.scenario = scenario
+        canonical_scenario = json.dumps(
+            asdict(scenario),
+            ensure_ascii=False,
+            allow_nan=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("utf-8")
+        self.scenario_sha256 = hashlib.sha256(canonical_scenario).hexdigest()
         self.flows = {f.id: _Flow(f) for f in scenario.flows}
         self.routes = {(r.origin, r.destination): r for r in scenario.routes}
         self.resources: dict[tuple[str, str], _Resource] = {}
@@ -281,7 +291,7 @@ class SimulationEngine:
         return {
             "simulation": {"name": self.scenario.name, "horizon_minutes": horizon,
                            "events_processed": self.processed, "event_counts": self.event_counts,
-                           "engine_version": __version__},
+                           "engine_version": __version__, "scenario_sha256": self.scenario_sha256},
             "summary": {
                 "total_flows": len(self.flows),
                 "arrived_flows": len(arrived),
