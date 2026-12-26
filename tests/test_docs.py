@@ -81,6 +81,13 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn('gh release upload "$GITHUB_REF_NAME"', workflow)
         self.assertIn('test "$GITHUB_REF_NAME" = "v$VERSION"', workflow)
 
+    def test_sample_scenario_demonstrates_multi_leg_route_and_transport_modes(self):
+        sample = json.loads((ROOT / "data" / "sample_scenario.json").read_text(encoding="utf-8"))
+        self.assertEqual(sample["routing_policy"], "fastest")
+        self.assertIn("intermodal_terminal", [hub["kind"] for hub in sample["hubs"]])
+        self.assertEqual({route["mode"] for route in sample["routes"]}, {"sea", "road", "rail"})
+        self.assertTrue(all(flow["transfer_service_minutes"] > 0 for flow in sample["flows"]))
+
     def test_sample_scenario_matches_schema_top_level_shape(self):
         schema = json.loads((ROOT / "docs" / "scenario.schema.json").read_text(encoding="utf-8"))
         sample = json.loads((ROOT / "data" / "sample_scenario.json").read_text(encoding="utf-8"))
