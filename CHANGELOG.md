@@ -5,6 +5,7 @@
 - Add PEP 517 package metadata and an installable `ipafse` console command.
 - Add `python -m ipafse` as a module entry point.
 - Build the Docker image from a wheel in a separate builder stage and run the installed package as UID 10001.
+- Build source distributions and wheels in CI, validate the source archive contents, and add a GitHub Release artifact upload workflow with SHA-256 checksums.
 - Add wheel build/install and installed-entrypoint checks to the Python CI matrix.
 - Run the Docker smoke test with a read-only root filesystem, a temporary `/tmp`, dropped capabilities and `no-new-privileges`.
 - Add wheel, source, Docker and scheduled-job deployment guidance.
