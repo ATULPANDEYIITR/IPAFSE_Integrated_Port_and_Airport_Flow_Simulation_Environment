@@ -8,8 +8,11 @@
 - Retained non-root UID 10001 and extended CI to test read-only root filesystem execution, a temporary /tmp, dropped capabilities and no-new-privileges.
 - Added a deployment guide for wheel installation, source use, Docker, recurring jobs, upgrades and uninstall.
 - Added a version-checked GitHub Release workflow that builds the wheel/source archive, verifies the installed CLI and attaches SHA-256 checksums to a published GitHub Release; it does not publish to PyPI.
-- Added package metadata, module entry-point and scenario fingerprint regression tests. The current branch contains 58 test cases; the latest full CI verification is pending.
+- Added package metadata, module entry-point, release workflow and scenario fingerprint regression tests. The current branch contains 58 test cases; all 58 passed in GitHub Actions run #51912282033 on commit `726b135e9a29b4348582d458554c305eb647a2f2`.
 - Package metadata, CLI --version and simulation report engine version are aligned at 1.4.0.
+- Python 3.11, 3.12 and 3.13: compilation, all 58 tests, source/wheel distribution builds, wheel rebuilt from the source archive, install checks and CLI smoke checks passed.
+- Docker: wheel-based image build, bundled scenario under a read-only root filesystem, dropped capabilities, no-new-privileges, non-root UID 10001 and OCI version-label checks passed.
+- The release-upload workflow is configured but has not run; it requires a maintainer to publish a version-matched GitHub Release after merge.
 - JSON simulation reports now carry a deterministic SHA-256 fingerprint of the canonical validated scenario model; the digest is not a signature or raw-file hash.
 - No hosted web service, API, database, or runtime credential is introduced.
 
