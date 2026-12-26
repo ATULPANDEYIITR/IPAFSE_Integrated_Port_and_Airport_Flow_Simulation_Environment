@@ -47,7 +47,7 @@ Install the built artifact into the target environment:
 python -m pip install --no-deps dist/ipafse-1.4.0-py3-none-any.whl
 ipafse --version
 ipafse --scenario /absolute/path/to/scenario.json --validate-only
-ipafse --scenario /absolute/path/to/scenario.json --output /absolute/path/to/output/report.json --flows-csv /absolute/path/to/output/flows.csv
+ipafse --scenario /absolute/path/to/scenario.json --output /absolute/path/to/app/output/report.json --flows-csv /absolute/path/to/app/output/flows.csv
 ```
 
 The installed console command is `ipafse`. The module entry point is also available:
@@ -91,7 +91,7 @@ docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=AL
 Run a custom scenario by mounting the input read-only and an output directory writable:
 
 ```bash
-docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges --mount type=bind,src="$PWD/scenario.json",dst=/input/scenario.json,readonly --mount type=bind,src="$PWD/output",dst=/output ipafse:1.4.0 --scenario /input/scenario.json --output /output/report.json --flows-csv /output/flows.csv
+docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges --mount type=bind,src="$PWD/scenario.json",dst=/app/scenario.json,readonly --mount type=bind,src="$PWD/output",dst=/app/output ipafse:1.4.0 --scenario /app/scenario.json --output /app/output/report.json --flows-csv /app/output/flows.csv
 ```
 
 Create the host output directory before running the container. The image runs as UID 10001, so the mounted output directory must be writable by that UID (or by a host group mapped to it). Do not solve permission issues by running the container as root.
