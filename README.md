@@ -123,7 +123,7 @@ Rules:
 
 The JSON report contains:
 
-- `simulation`: scenario name, horizon, number of processed events and engine version.
+- `simulation`: scenario name, horizon, number of processed events, engine version and `scenario_sha256`, a stable SHA-256 fingerprint of the canonical validated scenario model.
 - `summary`: total, arrived, completed, incomplete and not-yet-arrived flows; completion rate; average completed turnaround; average queue wait; network utilization.
 - `hubs` and `routes`: capacity, active jobs at the horizon, queue depth and high-water mark, busy minutes, utilization and average wait for dispatched jobs.
 - `flows`: category, route, priority, lifecycle timestamps, end status, accumulated wait and turnaround when complete.
