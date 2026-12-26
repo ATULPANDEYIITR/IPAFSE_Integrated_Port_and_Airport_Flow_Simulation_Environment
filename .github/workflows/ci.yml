@@ -37,7 +37,7 @@ jobs:
         run: |
           python main.py --scenario data/sample_scenario.json --validate-only
           python main.py --scenario data/sample_scenario.json --output report.json --flows-csv flows.csv
-          python -c "import csv, json; r=json.load(open('report.json', encoding='utf-8')); rows=list(csv.DictReader(open('flows.csv', newline='', encoding='utf-8'))); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5; assert len(r['simulation']['scenario_sha256']) == 64; assert len(rows) == 5; assert all(row['status'] == 'completed' for row in rows)"
+          python -c "import csv, json; r=json.load(open('report.json', encoding='utf-8')); rows=list(csv.DictReader(open('flows.csv', newline='', encoding='utf-8'))); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5; assert r['simulation']['routing']['multi_leg_flows'] == 5; assert len(r['simulation']['scenario_sha256']) == 64; assert r['simulation']['routing']['multi_leg_flows'] == 5; assert r['simulation']['event_counts']['transfer_hub_finished'] == 5; assert all(len(f['selected_route']) == 2 for f in r['flows']); assert len(rows) == 5; assert all(row['status'] == 'completed' and len(json.loads(row['selected_route'])) == 2 for row in rows); assert all(row['status'] == 'completed' for row in rows)"
       - name: Build source and wheel distributions, install built source archive
         run: |
           python -m pip install build
@@ -50,7 +50,7 @@ jobs:
           test "$(python -m ipafse --version)" = "ipafse 1.5.0"
           python -m ipafse --scenario data/sample_scenario.json --validate-only
           ipafse --scenario data/sample_scenario.json --output installed-report.json --flows-csv installed-flows.csv
-          python -c "import csv, json; r=json.load(open('installed-report.json', encoding='utf-8')); rows=list(csv.DictReader(open('installed-flows.csv', newline='', encoding='utf-8'))); assert r['summary']['completed_flows'] == 5; assert len(r['simulation']['scenario_sha256']) == 64; assert len(rows) == 5"
+          python -c "import csv, json; r=json.load(open('installed-report.json', encoding='utf-8')); rows=list(csv.DictReader(open('installed-flows.csv', newline='', encoding='utf-8'))); assert r['summary']['completed_flows'] == 5; assert len(r['simulation']['scenario_sha256']) == 64; assert r['simulation']['routing']['multi_leg_flows'] == 5; assert r['simulation']['event_counts']['transfer_hub_finished'] == 5; assert all(len(f['selected_route']) == 2 for f in r['flows']); assert len(rows) == 5; assert all(row['status'] == 'completed' and len(json.loads(row['selected_route'])) == 2 for row in rows)"
 
   docker-smoke:
     name: Docker image smoke test
