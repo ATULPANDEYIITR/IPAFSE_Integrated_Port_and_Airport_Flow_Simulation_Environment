@@ -47,6 +47,27 @@ class DocumentationTests(unittest.TestCase):
         self.assertEqual(metadata["tool"]["setuptools"]["packages"], ["ipafse"])
         self.assertIn("src/ipafse", metadata["tool"]["setuptools"]["package-dir"]["ipafse"])
 
+    def test_source_distribution_manifest_includes_application_assets(self):
+        manifest = (ROOT / "MANIFEST.in").read_text(encoding="utf-8")
+        for entry in (
+            "include README.md",
+            "include main.py",
+            "include pyproject.toml",
+            "recursive-include data *.json",
+            "recursive-include docs *.md *.json",
+            "recursive-include tests *.py",
+        ):
+            with self.subTest(entry=entry):
+                self.assertIn(entry, manifest)
+
+    def test_deployment_guide_documents_installed_and_container_modes(self):
+        guide = (ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+        self.assertIn("python -m pip wheel", guide)
+        self.assertIn("ipafse --version", guide)
+        self.assertIn("--read-only", guide)
+        self.assertIn("UID 10001", guide)
+        self.assertIn("not been published to PyPI", guide)
+
     def test_sample_scenario_matches_schema_top_level_shape(self):
         schema = json.loads((ROOT / "docs" / "scenario.schema.json").read_text(encoding="utf-8"))
         sample = json.loads((ROOT / "data" / "sample_scenario.json").read_text(encoding="utf-8"))
