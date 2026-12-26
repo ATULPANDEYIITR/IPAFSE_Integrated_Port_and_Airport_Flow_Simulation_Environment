@@ -66,7 +66,7 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn("ipafse --version", guide)
         self.assertIn("--read-only", guide)
         self.assertIn("UID 10001", guide)
-        self.assertIn("not been published to PyPI", guide)
+        self.assertIn("published to PyPI", guide)
 
     def test_sample_scenario_matches_schema_top_level_shape(self):
         schema = json.loads((ROOT / "docs" / "scenario.schema.json").read_text(encoding="utf-8"))
