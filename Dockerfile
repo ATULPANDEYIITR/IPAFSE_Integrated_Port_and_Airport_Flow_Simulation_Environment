@@ -17,14 +17,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 LABEL org.opencontainers.image.title="IPAFSE" \
       org.opencontainers.image.description="Offline discrete-event simulation for integrated port and airport flows" \
-      org.opencontainers.image.version="1.4.0"
+      org.opencontainers.image.version="1.5.0"
 
 WORKDIR /app
 
 COPY --from=builder /wheelhouse /tmp/wheelhouse
 
 RUN python -m pip install --no-cache-dir --no-deps --no-index \
-        --find-links=/tmp/wheelhouse "ipafse==1.4.0" \
+        --find-links=/tmp/wheelhouse "ipafse==1.5.0" \
     && rm -rf /tmp/wheelhouse /root/.cache/pip \
     && useradd --create-home --uid 10001 appuser \
     && mkdir -p /app/data /app/output \
