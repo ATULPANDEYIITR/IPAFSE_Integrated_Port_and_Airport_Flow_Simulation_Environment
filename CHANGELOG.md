@@ -9,6 +9,7 @@
 - Run the Docker smoke test with a read-only root filesystem, a temporary `/tmp`, dropped capabilities and `no-new-privileges`.
 - Add wheel, source, Docker and scheduled-job deployment guidance.
 - Set the package and report engine version to 1.4.0.
+- Add a stable SHA-256 fingerprint of the canonical validated scenario model to JSON reports.
 - Add a validation-only CLI mode that checks a scenario without running the simulation.
 - Add atomic per-flow CSV export alongside the existing JSON report.
 - Reject collisions between input, JSON report and CSV output paths.
