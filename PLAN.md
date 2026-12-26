@@ -19,7 +19,7 @@ Build a deterministic, dependency-free simulator for passenger, cargo and vehicl
 - [x] Add CI checks for wheel installation and hardened Docker execution.
 - [x] Add deterministic scenario fingerprints to simulation reports for run traceability.
 - [x] Add a version-checked GitHub Release workflow for wheel, source archive and checksum attachments.
-- [ ] Verify 1.4.0 packaging and hardened Docker changes across the full CI matrix.
+- [x] Verify 1.4.0 packaging and hardened Docker changes across Python 3.11, 3.12 and 3.13 plus the hardened Docker smoke test (GitHub Actions run #51912282033).
 - [x] Document architecture, assumptions, limits, configuration and troubleshooting.
 - [x] Verify the development branch on GitHub Actions across Python 3.11, 3.12 and 3.13 plus Docker; hosted runners checked out the branch commit cleanly.
 - [ ] Create the backup and release tags if the available GitHub operations support tag creation.
