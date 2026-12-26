@@ -1,1 +1,2 @@
-# No third-party dependencies. IPAFSE uses the Python standard library only.
+# Runtime dependencies only. Build requirements are declared in pyproject.toml.
+# IPAFSE has no third-party runtime dependencies.

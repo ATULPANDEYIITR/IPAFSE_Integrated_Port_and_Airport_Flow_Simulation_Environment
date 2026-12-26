@@ -35,8 +35,22 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: CLI smoke test
         run: |
-          python main.py --scenario data/sample_scenario.json --output report.json
-          python -c "import json; r=json.load(open('report.json', encoding='utf-8')); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5"
+          python main.py --scenario data/sample_scenario.json --validate-only
+          python main.py --scenario data/sample_scenario.json --output report.json --flows-csv flows.csv
+          python -c "import csv, json; r=json.load(open('report.json', encoding='utf-8')); rows=list(csv.DictReader(open('flows.csv', newline='', encoding='utf-8'))); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5; assert r['simulation']['routing']['multi_leg_flows'] == 5; assert len(r['simulation']['scenario_sha256']) == 64; assert r['simulation']['routing']['multi_leg_flows'] == 5; assert r['simulation']['event_counts']['transfer_hub_finished'] == 5; assert all(len(f['selected_route']) == 2 for f in r['flows']); assert len(rows) == 5; assert all(row['status'] == 'completed' and len(json.loads(row['selected_route'])) == 2 for row in rows); assert all(row['status'] == 'completed' for row in rows)"
+      - name: Build source and wheel distributions, install built source archive
+        run: |
+          python -m pip install build
+          python -m build --sdist --wheel --outdir dist
+          python -m pip wheel --no-deps --wheel-dir wheel-from-sdist dist/*.tar.gz
+          python -c "import glob, tarfile; names=tarfile.open(glob.glob('dist/*.tar.gz')[0]).getnames(); required=('README.md','main.py','MANIFEST.in','data/sample_scenario.json','docs/DEPLOYMENT.md','tests/test_docs.py'); assert all(any(name.endswith(item) for name in names) for item in required), names"
+          python -m pip install --no-deps --force-reinstall wheel-from-sdist/*.whl
+          python -m pip check
+          test "$(ipafse --version)" = "ipafse 1.5.0"
+          test "$(python -m ipafse --version)" = "ipafse 1.5.0"
+          python -m ipafse --scenario data/sample_scenario.json --validate-only
+          ipafse --scenario data/sample_scenario.json --output installed-report.json --flows-csv installed-flows.csv
+          python -c "import csv, json; r=json.load(open('installed-report.json', encoding='utf-8')); rows=list(csv.DictReader(open('installed-flows.csv', newline='', encoding='utf-8'))); assert r['summary']['completed_flows'] == 5; assert len(r['simulation']['scenario_sha256']) == 64; assert r['simulation']['routing']['multi_leg_flows'] == 5; assert r['simulation']['event_counts']['transfer_hub_finished'] == 5; assert all(len(f['selected_route']) == 2 for f in r['flows']); assert len(rows) == 5; assert all(row['status'] == 'completed' and len(json.loads(row['selected_route'])) == 2 for row in rows)"
 
   docker-smoke:
     name: Docker image smoke test
@@ -48,7 +62,9 @@ jobs:
         run: docker build --pull=false -t ipafse:ci .
       - name: Run bundled scenario
         run: |
-          docker run --rm ipafse:ci > report.json
+          docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges ipafse:ci > report.json
           python3 -c "import json; r=json.load(open('report.json', encoding='utf-8')); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5"
       - name: Verify non-root runtime
-        run: docker run --rm --entrypoint sh ipafse:ci -c 'id -u' | grep -qx '10001'
+        run: docker run --rm --read-only --cap-drop=ALL --security-opt=no-new-privileges --entrypoint sh ipafse:ci -c 'id -u' | grep -qx '10001'
+      - name: Verify OCI version label
+        run: docker inspect --format='{{ index .Config.Labels "org.opencontainers.image.version" }}' ipafse:ci | grep -qx '1.5.0'

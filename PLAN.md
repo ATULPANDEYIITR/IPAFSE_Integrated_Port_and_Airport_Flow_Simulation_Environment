@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Build a deterministic, dependency-free simulator for passenger, cargo and vehicle flows moving between port and airport hubs.
+Build a deterministic, dependency-free simulator for passenger, cargo and vehicle flows across multi-leg port, intermodal-terminal and airport networks.
 
 ## Definition of done
 
@@ -12,8 +12,19 @@ Build a deterministic, dependency-free simulator for passenger, cargo and vehicl
 - [x] Provide a CLI, version command, JSON Schema, sample scenario and safe JSON report writes.
 - [x] Cover validation, capacity, priorities, simultaneous events, horizon boundaries, deterministic behavior and CLI errors, including pathological JSON nesting.
 - [x] Add multi-version Python CI, Docker build/run verification and a non-root container entry point.
+- [x] Add a validation-only preflight command and atomic per-flow CSV export.
+- [x] Add deterministic fastest/fewest-legs route selection across directed multi-leg networks.
+- [x] Add route modes, optional intermediate-hub handling and per-leg reporting/CSV export.
+- [x] Verify 1.5.0 multi-leg routing, all 75 tests and distribution/Docker deployment checks across Python 3.11, 3.12 and 3.13 plus hardened Docker (GitHub Actions run #51929036231).
+- [x] Add architecture/security documentation and align JSON Schema name validation with runtime behavior.
+- [x] Add PEP 517 packaging, a console command and a Python module entry point.
+- [x] Build Docker from the wheel and document restricted read-only runtime deployment.
+- [x] Add CI checks for wheel installation and hardened Docker execution.
+- [x] Add deterministic scenario fingerprints to simulation reports for run traceability.
+- [x] Add a version-checked GitHub Release workflow for wheel, source archive and checksum attachments.
+- [x] Verify 1.4.0 packaging and hardened Docker changes across Python 3.11, 3.12 and 3.13 plus the hardened Docker smoke test (GitHub Actions run #51912282033).
 - [x] Document architecture, assumptions, limits, configuration and troubleshooting.
-- [ ] Verify the published commit with a remote Actions run and clean clone.
+- [x] Verify the development branch on GitHub Actions across Python 3.11, 3.12 and 3.13 plus Docker; hosted runners checked out the branch commit cleanly.
 - [ ] Create the backup and release tags if the available GitHub operations support tag creation.
 
 ## Milestones

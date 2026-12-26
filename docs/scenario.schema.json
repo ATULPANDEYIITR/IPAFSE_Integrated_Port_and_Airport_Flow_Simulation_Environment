@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/ATULPANDEYIITR/IPAFSE_Integrated_Port_and_Airport_Flow_Simulation_Environment/blob/main/docs/scenario.schema.json",
   "title": "IPAFSE simulation scenario",
-  "description": "Static structure for a port and airport flow simulation. The CLI also validates cross-references and uniqueness. Runtime input is limited to 2 MiB and 64 levels of JSON nesting.",
+  "description": "Static structure for multi-leg port and airport flow scenarios. Runtime validation also resolves directed paths and applies deterministic route selection. Runtime input is limited to 2 MiB and 64 levels of JSON nesting.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -16,7 +16,8 @@
     "name": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 120
+      "maxLength": 120,
+      "pattern": "^[\\s\\S]*\\S[\\s\\S]*$"
     },
     "horizon_minutes": {
       "type": "number",
@@ -73,6 +74,15 @@
       "items": {
         "$ref": "#/$defs/flow"
       }
+    },
+    "routing_policy": {
+      "type": "string",
+      "enum": [
+        "fastest",
+        "fewest_legs"
+      ],
+      "default": "fastest",
+      "description": "Scenario-wide route selection: minimize total travel time or minimize leg count."
     }
   },
   "$defs": {
@@ -101,7 +111,8 @@
           "type": "string",
           "enum": [
             "port",
-            "airport"
+            "airport",
+            "intermodal_terminal"
           ]
         },
         "capacity": {
@@ -132,6 +143,18 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "maximum": 525600
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "unspecified",
+            "road",
+            "rail",
+            "sea",
+            "air",
+            "other"
+          ],
+          "default": "unspecified"
         }
       }
     },
@@ -185,6 +208,13 @@
           "minimum": -1000000,
           "maximum": 1000000,
           "default": 0
+        },
+        "transfer_service_minutes": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 525600,
+          "default": 0,
+          "description": "Handling time at each intermediate hub; each stop uses that hub's configured capacity."
         }
       }
     }
