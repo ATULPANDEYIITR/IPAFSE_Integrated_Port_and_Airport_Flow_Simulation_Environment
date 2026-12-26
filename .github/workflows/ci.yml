@@ -43,7 +43,8 @@ jobs:
           python -m pip wheel --no-deps --wheel-dir wheelhouse .
           python -m pip install --no-deps --force-reinstall wheelhouse/*.whl
           python -m pip check
-          ipafse --version
+          test "$(ipafse --version)" = "ipafse 1.4.0"
+          test "$(python -m ipafse --version)" = "ipafse 1.4.0"
           python -m ipafse --scenario data/sample_scenario.json --validate-only
           ipafse --scenario data/sample_scenario.json --output installed-report.json --flows-csv installed-flows.csv
           python -c "import csv, json; r=json.load(open('installed-report.json', encoding='utf-8')); rows=list(csv.DictReader(open('installed-flows.csv', newline='', encoding='utf-8'))); assert r['summary']['completed_flows'] == 5; assert len(rows) == 5"
