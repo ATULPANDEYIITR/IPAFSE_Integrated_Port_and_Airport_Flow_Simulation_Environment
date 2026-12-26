@@ -81,7 +81,7 @@ Omit `--output` or use `--output -` to write to standard output. Report files ar
 
 ## Scenario configuration
 
-An editor-friendly JSON Schema is provided at docs/scenario.schema.json. Runtime validation additionally checks references between hubs, routes and flows. A scenario is a UTF-8 JSON object with exactly five top-level fields: `name`, `horizon_minutes`, `hubs`, `routes` and `flows`.
+An editor-friendly JSON Schema is provided at docs/scenario.schema.json. Runtime validation additionally checks references between hubs, routes and flows. A scenario is a UTF-8 JSON object with five required top-level fields (`name`, `horizon_minutes`, `hubs`, `routes`, `flows`) and one optional field (`routing_policy`).
 
 ```json
 {
@@ -192,7 +192,7 @@ Run a custom scenario after creating the host `output` directory:
 docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges --mount type=bind,src="$PWD/scenario.json",dst=/app/scenario.json,readonly --mount type=bind,src="$PWD/output",dst=/app/output ipafse:1.5.0 --scenario /app/scenario.json --output /app/output/report.json --flows-csv /app/output/flows.csv
 ```
 
-The image installs the built Python wheel, runs as UID 10001 and exposes no network service. The mounted output directory must be writable by that UID or its mapped group. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment and permissions guidance.
+The image installs the built Python wheel, runs as UID 10001 and exposes no network service. The bundled sample demonstrates a road-plus-rail multi-leg transfer. The mounted output directory must be writable by that UID or its mapped group. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for deployment and permissions guidance.
 
 ## Configuration and security
 
