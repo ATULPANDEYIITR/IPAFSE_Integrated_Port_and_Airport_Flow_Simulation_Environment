@@ -374,7 +374,7 @@ class SimulationEngine:
                     "utilization_percent": most_used["utilization_percent"],
                 }
 
-        selected_legs = [route for flow in self.flows.values() for route in flow.route_path]
+        selected_legs = [route for flow in arrived for route in flow.route_path]
         routing_summary = {
             "policy": self.scenario.routing_policy,
             "multi_leg_flows": sum(len(flow.route_path) > 1 for flow in arrived),
@@ -383,7 +383,7 @@ class SimulationEngine:
                 sum(len(flow.route_path) for flow in arrived) / len(arrived), 4
             ) if arrived else 0.0,
             "selected_mode_counts": {
-                mode: sum(route.mode == mode for route in selected_legs if True)
+                mode: sum(route.mode == mode for route in selected_legs)
                 for mode in sorted({route.mode for route in selected_legs})
             },
         }
