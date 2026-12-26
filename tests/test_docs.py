@@ -25,6 +25,14 @@ class DocumentationTests(unittest.TestCase):
             for item in schema["properties"]["hubs"]["allOf"]
         ])
 
+    def test_schema_name_pattern_rejects_whitespace_only_values(self):
+        import re
+
+        schema = json.loads((ROOT / "docs" / "scenario.schema.json").read_text(encoding="utf-8"))
+        pattern = re.compile(schema["properties"]["name"]["pattern"])
+        self.assertIsNone(pattern.fullmatch("  \t\n"))
+        self.assertIsNotNone(pattern.fullmatch(" valid scenario "))
+
     def test_sample_scenario_matches_schema_top_level_shape(self):
         schema = json.loads((ROOT / "docs" / "scenario.schema.json").read_text(encoding="utf-8"))
         sample = json.loads((ROOT / "data" / "sample_scenario.json").read_text(encoding="utf-8"))
