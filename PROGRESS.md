@@ -7,7 +7,7 @@
 - Added lifecycle reporting, category statistics, flow-state and event counts, turnaround percentiles, throughput, utilization and bottleneck indicators.
 - Added a CLI with version reporting, bounded UTF-8 JSON input, duplicate-key detection, atomic output and input-overwrite protection.
 - Added a string-aware pre-parse JSON nesting guard with a 64-container limit.
-- Added a JSON Schema, sample scenario and 43 automated tests.
+- Added a JSON Schema, sample scenario and regression suite; the current branch contains 52 test cases, pending CI execution.
 - Added CI for Python 3.11, 3.12 and 3.13, plus Docker build/run and non-root verification.
 - Package version is 1.3.0. The report's engine version is tied to the package version.
 - Preserved the initial repository state in the `backup-before-agent` branch.
