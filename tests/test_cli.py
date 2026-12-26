@@ -23,7 +23,7 @@ class CliTests(unittest.TestCase):
     def test_version_flag_reports_package_version(self):
         result = self.invoke("--version")
         self.assertEqual(result.returncode, 0)
-        self.assertIn("1.2.0", result.stdout)
+        self.assertIn("1.3.0", result.stdout)
 
     def test_sample_scenario_produces_json(self):
         result = self.invoke("--scenario", SAMPLE)
