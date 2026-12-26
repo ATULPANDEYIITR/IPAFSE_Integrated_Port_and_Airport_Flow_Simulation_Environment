@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import heapq
 import itertools
+from functools import lru_cache
 import math
 import re
 from typing import Any
@@ -100,6 +101,7 @@ class Scenario:
     flows: tuple[FlowRequest, ...]
     routing_policy: str = "fastest"
 
+    @lru_cache(maxsize=10_000)
     def find_route_path(self, origin: str, destination: str) -> tuple[TransferRoute, ...] | None:
         """Return a deterministic directed path using the scenario routing policy.
 
