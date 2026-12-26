@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 import heapq
 import itertools
-from functools import lru_cache
 import math
 import re
 from typing import Any
@@ -101,7 +100,6 @@ class Scenario:
     flows: tuple[FlowRequest, ...]
     routing_policy: str = "fastest"
 
-    @lru_cache(maxsize=10_000)
     def find_route_path(self, origin: str, destination: str) -> tuple[TransferRoute, ...] | None:
         """Return a deterministic directed path using the scenario routing policy.
 
@@ -253,8 +251,12 @@ class Scenario:
             ))
 
         scenario = cls(name.strip(), horizon, tuple(hubs), tuple(routes), tuple(flows), routing_policy)
+        validated_paths: dict[tuple[str, str], tuple[TransferRoute, ...] | None] = {}
         for flow in scenario.flows:
-            if scenario.find_route_path(flow.origin, flow.destination) is None:
+            pair = (flow.origin, flow.destination)
+            if pair not in validated_paths:
+                validated_paths[pair] = scenario.find_route_path(*pair)
+            if validated_paths[pair] is None:
                 raise ScenarioValidationError(
                     f"flow '{flow.id}' has no directed route path from {flow.origin} to {flow.destination}"
                 )
