@@ -15,6 +15,7 @@ Build a deterministic, dependency-free simulator for passenger, cargo and vehicl
 - [x] Add a validation-only preflight command and atomic per-flow CSV export.
 - [x] Add deterministic fastest/fewest-legs route selection across directed multi-leg networks.
 - [x] Add route modes, optional intermediate-hub handling and per-leg reporting/CSV export.
+- [ ] Verify 1.5.0 multi-leg routing, expanded regression tests and deployment packaging across the full CI matrix.
 - [x] Add architecture/security documentation and align JSON Schema name validation with runtime behavior.
 - [x] Add PEP 517 packaging, a console command and a Python module entry point.
 - [x] Build Docker from the wheel and document restricted read-only runtime deployment.
