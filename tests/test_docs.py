@@ -1,10 +1,10 @@
 """Documentation and sample scenario consistency tests."""
 import json
 import tomllib
+import unittest
 from pathlib import Path
 
 from src.ipafse import __version__
-import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 
