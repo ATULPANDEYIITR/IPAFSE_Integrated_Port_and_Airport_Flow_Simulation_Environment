@@ -16,7 +16,8 @@
     "name": {
       "type": "string",
       "minLength": 1,
-      "maxLength": 120
+      "maxLength": 120,
+      "pattern": "^[\\s\\S]*\\S[\\s\\S]*$"
     },
     "horizon_minutes": {
       "type": "number",
