@@ -42,6 +42,7 @@ Batching equal-minute events prevents a resource from dispatching between two ar
 
 ## Report definitions
 
+- **Scenario fingerprint:** `simulation.scenario_sha256` is SHA-256 over canonical JSON serialized from the validated domain model with sorted keys and compact separators. It is stable for semantically equivalent validated scenarios; it is not a hash of the original whitespace or key ordering in the input file.
 - **Queue wait:** accumulated time spent waiting before each resource dispatch. A flow still queued at the horizon includes its current unfinished wait.
 - **Turnaround:** completion minute minus the flow's arrival minute. It is populated only for completed flows.
 - **Busy resource minutes:** service or transit time accumulated up to the simulation horizon. Work continuing beyond the horizon is clipped at the horizon.
