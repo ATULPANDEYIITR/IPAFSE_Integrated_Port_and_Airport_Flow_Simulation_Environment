@@ -28,6 +28,8 @@ The simulator treats scenario values as data. It does not evaluate expressions, 
 
 Atomic replacement reduces the chance of leaving a partially written report at its final path. It is not a backup, a multi-file transaction or a guarantee against every power-loss/filesystem failure.
 
+The JSON report's `scenario_sha256` value is a content fingerprint of the canonical validated model. It supports comparison and traceability but is not a signature, authentication mechanism or tamper-proof audit log.
+
 ## Runtime and supply chain
 
 - The Python application has no third-party runtime dependencies.
