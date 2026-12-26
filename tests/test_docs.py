@@ -68,6 +68,15 @@ class DocumentationTests(unittest.TestCase):
         self.assertIn("UID 10001", guide)
         self.assertIn("published to PyPI", guide)
 
+    def test_release_workflow_builds_and_attaches_versioned_artifacts(self):
+        workflow = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+        self.assertIn("types: [published]", workflow)
+        self.assertIn("contents: write", workflow)
+        self.assertIn("python -m build --sdist --wheel", workflow)
+        self.assertIn("sha256sum dist/*.whl dist/*.tar.gz", workflow)
+        self.assertIn('gh release upload "$GITHUB_REF_NAME"', workflow)
+        self.assertIn('test "$GITHUB_REF_NAME" = "v$VERSION"', workflow)
+
     def test_sample_scenario_matches_schema_top_level_shape(self):
         schema = json.loads((ROOT / "docs" / "scenario.schema.json").read_text(encoding="utf-8"))
         sample = json.loads((ROOT / "data" / "sample_scenario.json").read_text(encoding="utf-8"))
