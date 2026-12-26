@@ -2,7 +2,7 @@
 
 ## Deployment model
 
-IPAFSE 1.4.0 is an offline command-line application. It runs a bounded simulation, writes a JSON report and can optionally write a per-flow CSV report. It does not start a web server or background daemon and does not require credentials, a database, network access at runtime or environment-specific secrets.
+IPAFSE 1.5.0 is an offline command-line application. It runs a bounded simulation, writes a JSON report and can optionally write a per-flow CSV report. It does not start a web server or background daemon and does not require credentials, a database, network access at runtime or environment-specific secrets.
 
 Deploy it as a Python wheel in a controlled virtual environment or as the supplied non-root Docker image. Use an external scheduler (for example, Windows Task Scheduler or cron) when recurring simulations are required. Keep scenario inputs and generated reports in directories with appropriate operating-system permissions.
 
@@ -24,7 +24,7 @@ py -3.13 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 python -m pip wheel --no-deps --wheel-dir dist .
-Get-FileHash dist\ipafse-1.4.0-py3-none-any.whl -Algorithm SHA256
+Get-FileHash dist\ipafse-1.5.0-py3-none-any.whl -Algorithm SHA256
 ```
 
 ### macOS or Linux
@@ -34,7 +34,7 @@ python3.13 -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip wheel --no-deps --wheel-dir dist .
-sha256sum dist/ipafse-1.4.0-py3-none-any.whl
+sha256sum dist/ipafse-1.5.0-py3-none-any.whl
 ```
 
 The wheel build uses the PEP 517 build backend declared in pyproject.toml. Setuptools is a build-time tool; it is not an IPAFSE runtime dependency.
@@ -44,7 +44,7 @@ The wheel build uses the PEP 517 build backend declared in pyproject.toml. Setup
 Install the built artifact into the target environment:
 
 ```bash
-python -m pip install --no-deps dist/ipafse-1.4.0-py3-none-any.whl
+python -m pip install --no-deps dist/ipafse-1.5.0-py3-none-any.whl
 ipafse --version
 ipafse --scenario /absolute/path/to/scenario.json --validate-only
 ipafse --scenario /absolute/path/to/scenario.json --output /absolute/path/to/app/output/report.json --flows-csv /absolute/path/to/app/output/flows.csv
@@ -79,19 +79,19 @@ python main.py --scenario data/sample_scenario.json
 Build the production image:
 
 ```bash
-docker build -t ipafse:1.4.0 .
+docker build -t ipafse:1.5.0 .
 ```
 
 Run the bundled demonstration scenario with a read-only container filesystem and dropped Linux capabilities:
 
 ```bash
-docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges ipafse:1.4.0
+docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges ipafse:1.5.0
 ```
 
 Run a custom scenario by mounting the input read-only and an output directory writable:
 
 ```bash
-docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges --mount type=bind,src="$PWD/scenario.json",dst=/app/scenario.json,readonly --mount type=bind,src="$PWD/output",dst=/app/output ipafse:1.4.0 --scenario /app/scenario.json --output /app/output/report.json --flows-csv /app/output/flows.csv
+docker run --rm --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges --mount type=bind,src="$PWD/scenario.json",dst=/app/scenario.json,readonly --mount type=bind,src="$PWD/output",dst=/app/output ipafse:1.5.0 --scenario /app/scenario.json --output /app/output/report.json --flows-csv /app/output/flows.csv
 ```
 
 Create the host output directory before running the container. The image runs as UID 10001, so the mounted output directory must be writable by that UID (or by a host group mapped to it). Do not solve permission issues by running the container as root.
@@ -109,7 +109,7 @@ For reproducibility, archive the original scenario file with each run's JSON and
 Build and validate the new wheel before replacing an installed version:
 
 ```bash
-python -m pip install --no-deps --upgrade dist/ipafse-1.4.0-py3-none-any.whl
+python -m pip install --no-deps --upgrade dist/ipafse-1.5.0-py3-none-any.whl
 ipafse --version
 ```
 
@@ -123,9 +123,9 @@ The command removes the Python package, not scenario files or reports created ou
 
 ## Release and publication status
 
-After this change is merged, a maintainer can create and publish a GitHub Release whose tag matches the version in pyproject.toml (for example, v1.4.0). The release workflow checks the tag/version match, builds the wheel and source archive, installs the wheel and verifies the console command, generates SHA-256 checksums, and attaches the distribution files to that GitHub Release. The workflow does not publish to PyPI and does not create or sign the release tag.
+After this change is merged, a maintainer can create and publish a GitHub Release whose tag matches the version in pyproject.toml (for example, v1.5.0). The release workflow checks the tag/version match, builds the wheel and source archive, installs the wheel and verifies the console command, generates SHA-256 checksums, and attaches the distribution files to that GitHub Release. The workflow does not publish to PyPI and does not create or sign the release tag.
 
-This repository contains the packaging metadata and CI verification for the 1.4.0 development line. A successful GitHub Actions build does not by itself mean a package has been published to PyPI or that a signed production release exists. Install from a wheel built from the reviewed repository commit unless a trusted distribution channel is separately announced.
+This repository contains the packaging metadata and CI verification for the 1.5.0 development line. A successful GitHub Actions build does not by itself mean a package has been published to PyPI or that a signed production release exists. Install from a wheel built from the reviewed repository commit unless a trusted distribution channel is separately announced.
 
 ## Deployment checklist
 
