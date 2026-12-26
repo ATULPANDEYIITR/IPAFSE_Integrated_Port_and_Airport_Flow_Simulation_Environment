@@ -37,7 +37,7 @@ jobs:
         run: |
           python main.py --scenario data/sample_scenario.json --validate-only
           python main.py --scenario data/sample_scenario.json --output report.json --flows-csv flows.csv
-          python -c "import csv, json; r=json.load(open('report.json', encoding='utf-8')); rows=list(csv.DictReader(open('flows.csv', newline='', encoding='utf-8'))); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5; assert len(rows) == 5; assert all(row['status'] == 'completed' for row in rows)"
+          python -c "import csv, json; r=json.load(open('report.json', encoding='utf-8')); rows=list(csv.DictReader(open('flows.csv', newline='', encoding='utf-8'))); assert r['summary']['total_flows'] == 5; assert r['summary']['completed_flows'] == 5; assert len(r['simulation']['scenario_sha256']) == 64; assert len(rows) == 5; assert all(row['status'] == 'completed' for row in rows)"
       - name: Build and install wheel
         run: |
           python -m pip wheel --no-deps --wheel-dir wheelhouse .
