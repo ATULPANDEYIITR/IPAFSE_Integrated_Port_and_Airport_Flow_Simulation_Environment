@@ -1,6 +1,9 @@
 """Documentation and sample scenario consistency tests."""
 import json
+import tomllib
 from pathlib import Path
+
+from src.ipafse import __version__
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,6 +35,17 @@ class DocumentationTests(unittest.TestCase):
         pattern = re.compile(schema["properties"]["name"]["pattern"])
         self.assertIsNone(pattern.fullmatch("  \t\n"))
         self.assertIsNotNone(pattern.fullmatch(" valid scenario "))
+
+    def test_python_package_metadata_matches_runtime(self):
+        metadata = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        project = metadata["project"]
+        self.assertEqual(project["name"], "ipafse")
+        self.assertEqual(project["version"], __version__)
+        self.assertEqual(project["requires-python"], ">=3.11")
+        self.assertEqual(project["dependencies"], [])
+        self.assertEqual(project["scripts"]["ipafse"], "ipafse.cli:main")
+        self.assertEqual(metadata["tool"]["setuptools"]["packages"], ["ipafse"])
+        self.assertIn("src/ipafse", metadata["tool"]["setuptools"]["package-dir"]["ipafse"])
 
     def test_sample_scenario_matches_schema_top_level_shape(self):
         schema = json.loads((ROOT / "docs" / "scenario.schema.json").read_text(encoding="utf-8"))
