@@ -1,6 +1,8 @@
 include README.md
+include main.py
 include CHANGELOG.md
 include SECURITY.md
 include pyproject.toml
 recursive-include data *.json
 recursive-include docs *.md *.json
+recursive-include tests *.py
