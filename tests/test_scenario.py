@@ -19,7 +19,9 @@ BASE = {
 
 class ScenarioValidationTests(unittest.TestCase):
     def test_accepts_minimal_scenario(self):
-        self.assertEqual(Scenario.from_dict(BASE).flows, ())
+        scenario = Scenario.from_dict(BASE)
+        self.assertEqual(scenario.flows, ())
+        self.assertEqual(scenario.routing_policy, "fastest")
 
     def test_rejects_unknown_top_level_field(self):
         with self.assertRaisesRegex(ScenarioValidationError, "unknown"):
@@ -62,8 +64,81 @@ class ScenarioValidationTests(unittest.TestCase):
             "id": "f1", "category": "cargo", "origin": "port", "destination": "airport-2",
             "arrival_minute": 0, "origin_service_minutes": 1, "destination_service_minutes": 1,
         }
-        with self.assertRaisesRegex(ScenarioValidationError, "directed transfer route"):
+        with self.assertRaisesRegex(ScenarioValidationError, "directed route path"):
             Scenario.from_dict({**BASE, "hubs": hubs, "flows": [flow]})
+
+    def test_accepts_intermodal_terminal_hub_and_multileg_path(self):
+        raw = {
+            **BASE,
+            "hubs": [
+                BASE["hubs"][0],
+                {"id": "rail-terminal", "kind": "intermodal_terminal", "capacity": 2},
+                BASE["hubs"][1],
+            ],
+            "routes": [
+                {"origin": "port", "destination": "rail-terminal", "capacity": 2,
+                 "travel_minutes": 4, "mode": "road"},
+                {"origin": "rail-terminal", "destination": "airport", "capacity": 2,
+                 "travel_minutes": 6, "mode": "rail"},
+            ],
+            "flows": [{
+                "id": "multi", "category": "cargo", "origin": "port", "destination": "airport",
+                "arrival_minute": 0, "origin_service_minutes": 1, "destination_service_minutes": 1,
+                "transfer_service_minutes": 3,
+            }],
+        }
+        scenario = Scenario.from_dict(raw)
+        path = scenario.find_route_path("port", "airport")
+        self.assertEqual([route.id for route in path], ["port->rail-terminal", "rail-terminal->airport"])
+        self.assertEqual(scenario.flows[0].transfer_service_minutes, 3)
+        self.assertEqual([hub.kind for hub in scenario.hubs], ["port", "intermodal_terminal", "airport"])
+
+    def test_rejects_scenario_without_any_directed_multileg_path(self):
+        raw = {
+            **BASE,
+            "hubs": BASE["hubs"] + [{"id": "other", "kind": "intermodal_terminal", "capacity": 1}],
+            "routes": [
+                {"origin": "port", "destination": "other", "capacity": 1, "travel_minutes": 2},
+                {"origin": "other", "destination": "port", "capacity": 1, "travel_minutes": 2},
+            ],
+            "flows": [{
+                "id": "unreachable", "category": "cargo", "origin": "port", "destination": "airport",
+                "arrival_minute": 0, "origin_service_minutes": 1, "destination_service_minutes": 1,
+            }],
+        }
+        with self.assertRaisesRegex(ScenarioValidationError, "no directed route path"):
+            Scenario.from_dict(raw)
+
+    def test_rejects_unknown_routing_policy(self):
+        with self.assertRaisesRegex(ScenarioValidationError, "routing_policy"):
+            Scenario.from_dict({**BASE, "routing_policy": "lowest_cost"})
+
+    def test_fewest_legs_policy_is_accepted(self):
+        scenario = Scenario.from_dict({**BASE, "routing_policy": "fewest_legs"})
+        self.assertEqual(scenario.routing_policy, "fewest_legs")
+
+    def test_rejects_unknown_transport_mode(self):
+        routes = [dict(BASE["routes"][0], mode="helicopter")]
+        with self.assertRaisesRegex(ScenarioValidationError, "mode"):
+            Scenario.from_dict({**BASE, "routes": routes})
+
+    def test_rejects_negative_transfer_service_time(self):
+        flow = {
+            "id": "f1", "category": "cargo", "origin": "port", "destination": "airport",
+            "arrival_minute": 0, "origin_service_minutes": 1, "destination_service_minutes": 1,
+            "transfer_service_minutes": -1,
+        }
+        with self.assertRaisesRegex(ScenarioValidationError, "transfer_service_minutes"):
+            Scenario.from_dict({**BASE, "flows": [flow]})
+
+    def test_rejects_boolean_transfer_service_time(self):
+        flow = {
+            "id": "f1", "category": "cargo", "origin": "port", "destination": "airport",
+            "arrival_minute": 0, "origin_service_minutes": 1, "destination_service_minutes": 1,
+            "transfer_service_minutes": True,
+        }
+        with self.assertRaisesRegex(ScenarioValidationError, "transfer_service_minutes"):
+            Scenario.from_dict({**BASE, "flows": [flow]})
 
     def test_rejects_duplicate_flow_id(self):
         flow = {
