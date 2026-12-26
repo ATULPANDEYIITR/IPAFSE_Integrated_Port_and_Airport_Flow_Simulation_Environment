@@ -9,7 +9,7 @@
 - Added a string-aware pre-parse JSON nesting guard with a 64-container limit.
 - Added a JSON Schema, sample scenario and 43 automated tests.
 - Added CI for Python 3.11, 3.12 and 3.13, plus Docker build/run and non-root verification.
-- Package version is 1.2.0. The report's engine version is tied to the package version.
+- Package version is 1.3.0. The report's engine version is tied to the package version.
 - Preserved the initial repository state in the `backup-before-agent` branch.
 
 ## Recent refinements
@@ -46,6 +46,16 @@
 - GitHub Actions checked out the commit into clean hosted runners before running all tests. A native interactive clone inside the assistant environment remained unavailable, so this runner checkout is the clean-checkout verification evidence.
 - The GitHub connector does not expose tag creation. The backup branch exists; the requested backup tag and a release tag remain pending.
 - IPAFSE is a CLI simulator with no hosted web endpoint or live operational integration.
+
+## Current development branch: feat/csv-export-and-validation
+
+- Added --validate-only to check the complete scenario before simulation.
+- Added --flows-csv for a UTF-8 lifecycle export with one row per flow.
+- Kept JSON as the primary report and made JSON/CSV output path collisions fail before writing.
+- Added regression coverage for the new CLI behavior and a CI smoke test for validation plus CSV output.
+- Added docs/ARCHITECTURE.md and SECURITY.md; updated README, PLAN, CHANGELOG and the scenario schema.
+- Bumped the package and report version to 1.3.0.
+- Validation of this branch is pending its GitHub Actions run. The existing 1.2.0 baseline CI result does not establish that these new changes pass.
 
 ## Decisions and limits
 
